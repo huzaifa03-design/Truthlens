@@ -1,0 +1,33 @@
+{
+  "welcomeHeading": "Welcome to SafeNet!",
+  "tagline": "Learn. Stay Alert. Stay Safe.",
+  "heroDescription": "Identify potential digital threats, improve cybersecurity awareness and protect yourself from online fraud.",
+  "nav": {
+    "home": "Home",
+    "scamChecker": "Scam Checker",
+    "tutorials": "Tutorials",
+    "quizzes": "Quizzes",
+    "cyberLaws": "Cyber Laws",
+    "aiAssistant": "AI Assistant",
+    "more": "More",
+    "dailyTips": "Daily Safety Tips",
+    "emergencyHelp": "Emergency Help",
+    "seniorMode": "Senior Citizen Mode",
+    "history": "Detection History",
+    "profile": "User Profile",
+    "settings": "Settings",
+    "admin": "Admin Dashboard"
+  },
+  "emergency": {
+    "banner": "Victim of Cyber Financial Fraud? Call 1930 Immediately or Report at cybercrime.gov.in",
+    "call1930": "Call Helpline 1930",
+    "reportPortal": "Open cybercrime.gov.in"
+  },
+  "senior": {
+    "title": "Senior Citizen Easy & Safe Mode",
+    "subtitle": "Large text, high contrast, voice guidance, and one-tap scam & emergency help.",
+    "listenBtn": "Listen to Instructions",
+    "checkLinkOrMsg": "Check Suspicious Link or Message",
+    "callHelp": "Get Emergency Help (1930)"
+  }
+}

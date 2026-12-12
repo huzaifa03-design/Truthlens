@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#F8F7FF] text-slate-900 dark:bg-[#0E0F1D] dark:text-slate-100 transition-colors duration-200;
+  }
+}
+
+/* Senior Citizen Accessibility Mode */
+html.senior-mode {
+  font-size: 19px;
+}
+
+html.senior-mode button,
+html.senior-mode a.btn-senior {
+  min-height: 50px;
+  font-size: 1.05rem;
+}
+
+html.high-contrast body {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+html.high-contrast.dark body {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.high-contrast .safenet-card {
+  border: 2px solid #5636B8 !important;
+}

@@ -1,0 +1,26 @@
+{
+  "name": "SafeNet – Cyber Safety Companion",
+  "short_name": "SafeNet",
+  "description": "AI-Powered Multimodal Cyber Safety, Scam Detection, Legal Awareness & 1930 Emergency Help App.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F7FF",
+  "theme_color": "#5636B8",
+  "categories": ["security", "education", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

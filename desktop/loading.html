@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SafeNet App</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #F8F7FF;
+        color: #1E1B4B;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+      }
+      .badge {
+        width: 76px;
+        height: 76px;
+        border-radius: 22px;
+        background: #5636B8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 34px;
+        font-weight: 800;
+        box-shadow: 0 12px 30px rgba(86, 54, 184, 0.25);
+        margin-bottom: 18px;
+      }
+      h1 { margin: 0; font-size: 24px; color: #5636B8; }
+      p { margin: 8px 0 0; font-size: 14px; color: #475569; }
+      .spinner {
+        margin-top: 22px;
+        width: 28px;
+        height: 28px;
+        border: 3px solid #DDD6FE;
+        border-top-color: #5636B8;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <div class="badge">S</div>
+    <h1>SafeNet</h1>
+    <p>Starting AI Cyber Safety Engine...</p>
+    <div class="spinner"></div>
+  </body>
+</html>

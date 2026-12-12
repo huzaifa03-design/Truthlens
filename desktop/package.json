@@ -1,0 +1,12 @@
+{
+  "name": "safenet-desktop",
+  "version": "1.0.0",
+  "description": "SafeNet – AI-Powered Multimodal Cyber Safety Desktop App",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}

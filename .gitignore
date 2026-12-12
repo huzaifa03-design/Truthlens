@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Environment & Secrets
+.env
+*.env
+!.env.example
+
+# Databases & Runtime Uploads
+*.db
+*.sqlite
+*.sqlite3
+backend/uploads/
+backend/temp_media/
+backend/vector_store/
+backend/media/
+
+# ML large artifacts / raw downloaded datasets (keep scripts and evaluation JSONs)
+*.pt
+*.pth
+*.onnx
+*.bin
+*.mp4
+*.mov
+*.webm
+!backend/ml/evaluation/*.json
+
+# Logs & IDE
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

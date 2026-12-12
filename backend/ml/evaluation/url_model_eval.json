@@ -1,0 +1,44 @@
+{
+  "model_name": "RandomForestPhishingClassifier",
+  "dataset_source": "SafeNet Safe URL Benchmark (url_phishing_benchmark.csv)",
+  "total_samples_after_dedup": 60,
+  "train_samples": 45,
+  "test_samples": 15,
+  "features": [
+    "url_length",
+    "hostname_length",
+    "path_length",
+    "num_subdomains",
+    "num_dots",
+    "num_hyphens",
+    "num_digits",
+    "special_char_count",
+    "has_ip_address",
+    "is_https",
+    "is_shortener",
+    "has_punycode_or_non_ascii",
+    "suspicious_keyword_count",
+    "brand_impersonation_flag",
+    "suspicious_tld_flag",
+    "domain_entropy",
+    "has_at_symbol",
+    "has_double_slash_in_path"
+  ],
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "confusion_matrix": [
+    [
+      8,
+      0
+    ],
+    [
+      0,
+      7
+    ]
+  ],
+  "avg_inference_time_ms": 0.5727,
+  "trained_at_utc": "2026-12-10T15:31:38.539511+00:00",
+  "notes": "Evaluated on stratified held-out split; combine with UCI Phishing Websites or PhishTank feed (per terms) for broader production generalization."
+}
