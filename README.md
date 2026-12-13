@@ -1,9 +1,8 @@
 # TruthLens – AI-Powered Digital Trust & Safety Platform
 
-**Tagline:** *Detect. Verify. Explain. Protect.*
+ *Detect. Verify. Explain. Protect.*
 
-Upgraded from **SafeNet** on Git branch `truthlens-hackathon` for the HackInfinity Hackathon (*"Create an intelligent solution that detects deepfakes, fraudulent messages, and manipulated digital content while providing understandable risk assessments to users"*). The original SafeNet project state is preserved on branch `main` alongside `backend/safenet_original_backup.db`.
-
+*"Create an intelligent solution that detects deepfakes, fraudulent messages, and manipulated digital content while providing understandable risk assessments to users"*. 
 ---
 
 ## 1. Key TruthLens Capabilities
