@@ -2,9 +2,6 @@
 
  *Detect. Verify. Explain. Protect.*
 
-*"Create an intelligent solution that detects deepfakes, fraudulent messages, and manipulated digital content while providing understandable risk assessments to users"*. 
----
-
 ## 1. Key TruthLens Capabilities
 
 - **Dual Independent Risk Assessments**: Every scan strictly separates **Fraud Risk** (`Low Risk`, `Suspicious`, `High Risk`, `Inconclusive`) from **Media Manipulation Risk** (`Low Risk`, `Suspicious`, `High Risk`, `Inconclusive`, `Not Applicable`). An authentic video can still promote a financial scam, and an AI-generated clip is not automatically fraudulent.
@@ -23,14 +20,9 @@
 - **Cyber Laws, Emergency Help & Accessibility Mode**: IT Act 2000 (Sec. 43, 66, 66C, 66D, 66E), DPDP Act 2023, RBI/CERT-In/Consumer Protection Act references, helpline **1930** + `https://cybercrime.gov.in/`, and Senior/Accessibility Mode (`EN`/`HI`/`KN`).
 
 ---
-
-## 2. Retired SafeNet Educational Features
-
-Interactive quizzes, video tutorials, daily safety tips pages, learning streaks, badges, and quiz-based cyber awareness scores were removed from the TruthLens UI. Their legacy database tables are preserved non-destructively, and `/api/tutorials`, `/api/quizzes`, `/api/tips` return `410 Gone`.
-
 ---
 
-## 3. Running Locally on Windows
+## 2. Running Locally on Windows
 
 ### Backend (`http://localhost:8000`)
 ```powershell
