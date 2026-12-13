@@ -1,0 +1,296 @@
+[
+  {
+    "id": "url_phishing_classifier",
+    "model_name": "RandomForestPhishingClassifier",
+    "model_version": "1.1.0",
+    "modality": "url",
+    "dataset_used": "TruthLens Safe URL Benchmark (url_phishing_benchmark.csv)",
+    "training_status": "Trained",
+    "evaluation_status": "Evaluated",
+    "checkpoint_availability": "Present",
+    "supported_languages": [
+      "URL / ASCII / IDN Punycode"
+    ],
+    "last_evaluation_date": "2026-12-12T13:46:21.402312+00:00",
+    "metrics": {
+      "model_name": "RandomForestPhishingClassifier",
+      "best_model_name": "RandomForestPhishingClassifier",
+      "dataset_source": "TruthLens Safe URL Benchmark (url_phishing_benchmark.csv)",
+      "total_samples_after_dedup": 60,
+      "train_samples": 45,
+      "test_samples": 15,
+      "features": [
+        "url_length",
+        "hostname_length",
+        "path_length",
+        "num_subdomains",
+        "num_dots",
+        "num_hyphens",
+        "num_digits",
+        "special_char_count",
+        "has_ip_address",
+        "is_https",
+        "is_shortener",
+        "has_punycode_or_non_ascii",
+        "suspicious_keyword_count",
+        "brand_impersonation_flag",
+        "suspicious_tld_flag",
+        "domain_entropy",
+        "has_at_symbol",
+        "has_double_slash_in_path"
+      ],
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "confusion_matrix": [
+        [
+          8,
+          0
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "avg_inference_time_ms": 0.3389,
+      "model_comparison": {
+        "LogisticRegression": {
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "roc_auc": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "confusion_matrix": [
+            [
+              8,
+              0
+            ],
+            [
+              0,
+              7
+            ]
+          ],
+          "avg_inference_time_ms": 0.0184
+        },
+        "RandomForestPhishingClassifier": {
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "roc_auc": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "confusion_matrix": [
+            [
+              8,
+              0
+            ],
+            [
+              0,
+              7
+            ]
+          ],
+          "avg_inference_time_ms": 0.3389
+        },
+        "GradientBoostingPhishingClassifier": {
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1_score": 1.0,
+          "roc_auc": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "confusion_matrix": [
+            [
+              8,
+              0
+            ],
+            [
+              0,
+              7
+            ]
+          ],
+          "avg_inference_time_ms": 0.0229
+        }
+      },
+      "trained_at_utc": "2026-12-12T13:46:21.402312+00:00",
+      "notes": "Evaluated on stratified held-out split using 18 reproducible lexical features; integrate PhishTank CSV for broader coverage."
+    },
+    "inference_availability": "Ready"
+  },
+  {
+    "id": "text_scam_classifier",
+    "model_name": "TFIDF_LogisticRegressionScamClassifier",
+    "model_version": "1.1.0",
+    "modality": "text",
+    "dataset_used": "UCI SMS Spam Collection (CC BY 4.0) + TruthLens Indian Digital Fraud Dataset (Synthetic)",
+    "training_status": "Trained",
+    "evaluation_status": "Evaluated",
+    "checkpoint_availability": "Present",
+    "supported_languages": [
+      "en",
+      "hi (rule+translit)",
+      "kn (rule+translit)"
+    ],
+    "last_evaluation_date": "2026-12-12T13:46:24.315090+00:00",
+    "metrics": {
+      "model_name": "TFIDF_LogisticRegressionScamClassifier",
+      "best_model_name": "TFIDF_LogisticRegressionScamClassifier",
+      "dataset_source": "UCI SMS Spam Collection (CC BY 4.0) + TruthLens Indian Digital Fraud Dataset (Synthetic)",
+      "total_samples_after_dedup": 5205,
+      "train_samples": 4164,
+      "test_samples": 1041,
+      "accuracy": 0.9856,
+      "precision": 0.9275,
+      "recall": 0.9624,
+      "f1_score": 0.9446,
+      "roc_auc": 0.998,
+      "false_positive_rate": 0.011,
+      "false_negative_rate": 0.0376,
+      "confusion_matrix": [
+        [
+          898,
+          10
+        ],
+        [
+          5,
+          128
+        ]
+      ],
+      "avg_inference_time_ms": 0.0002,
+      "model_comparison": {
+        "TFIDF_LogisticRegression": {
+          "accuracy": 0.9856,
+          "precision": 0.9275,
+          "recall": 0.9624,
+          "f1_score": 0.9446,
+          "roc_auc": 0.998,
+          "false_positive_rate": 0.011,
+          "false_negative_rate": 0.0376,
+          "confusion_matrix": [
+            [
+              898,
+              10
+            ],
+            [
+              5,
+              128
+            ]
+          ],
+          "avg_inference_time_ms": 0.0002
+        },
+        "TFIDF_MultinomialNB": {
+          "accuracy": 0.9837,
+          "precision": 1.0,
+          "recall": 0.8722,
+          "f1_score": 0.9317,
+          "roc_auc": 0.9928,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.1278,
+          "confusion_matrix": [
+            [
+              908,
+              0
+            ],
+            [
+              17,
+              116
+            ]
+          ],
+          "avg_inference_time_ms": 0.0003
+        }
+      },
+      "trained_at_utc": "2026-12-12T13:46:24.315090+00:00",
+      "notes": "Vectorizer fit strictly on training split only. Synthetic Indian fraud examples are explicitly labelled as synthetic."
+    },
+    "inference_availability": "Ready"
+  },
+  {
+    "id": "ocr_easyocr_engine",
+    "model_name": "EasyOCR (CRAFT + CRNN)",
+    "model_version": "1.7.2",
+    "modality": "image_ocr",
+    "dataset_used": "Pretrained scene text weights",
+    "training_status": "Pretrained",
+    "evaluation_status": "Operational check passed",
+    "checkpoint_availability": "Present",
+    "supported_languages": [
+      "en"
+    ],
+    "last_evaluation_date": null,
+    "metrics": null,
+    "inference_availability": "Ready"
+  },
+  {
+    "id": "image_manipulation_detector",
+    "model_name": "Organika/sdxl-detector",
+    "model_version": "pretrained",
+    "modality": "image_manipulation",
+    "dataset_used": "CASIA v2 / Columbia / GenImage (Manual external datasets)",
+    "training_status": "Pretrained checkpoint reference",
+    "evaluation_status": "Dataset unavailable",
+    "checkpoint_availability": "Checkpoint missing",
+    "supported_languages": [
+      "Visual RGB"
+    ],
+    "last_evaluation_date": null,
+    "metrics": null,
+    "inference_availability": "Rule-based fallback"
+  },
+  {
+    "id": "video_deepfake_detector",
+    "model_name": "dima806/deepfake_vs_real_image_detection",
+    "model_version": "pretrained-vit",
+    "modality": "video_deepfake",
+    "dataset_used": "FaceForensics++ / Celeb-DF v2 / DFDC (Restricted academic access)",
+    "training_status": "Pretrained checkpoint reference",
+    "evaluation_status": "Dataset unavailable",
+    "checkpoint_availability": "Checkpoint missing",
+    "supported_languages": [
+      "Visual Face Crops"
+    ],
+    "last_evaluation_date": null,
+    "metrics": null,
+    "inference_availability": "Checkpoint missing"
+  },
+  {
+    "id": "whisper_speech_transcriber",
+    "model_name": "Faster-Whisper (tiny)",
+    "model_version": "1.1.0",
+    "modality": "speech_to_text",
+    "dataset_used": "Multilingual ASR (Speech transcription only \u2014 NOT a deepfake detector)",
+    "training_status": "Pretrained",
+    "evaluation_status": "Downloads on first run",
+    "checkpoint_availability": "Checkpoint missing",
+    "supported_languages": [
+      "en",
+      "hi",
+      "kn"
+    ],
+    "last_evaluation_date": null,
+    "metrics": null,
+    "inference_availability": "Checkpoint missing"
+  },
+  {
+    "id": "audio_antispoof_detector",
+    "model_name": "AASIST / RawNet2 Anti-Spoofing",
+    "model_version": "asvspoof-checkpoint",
+    "modality": "audio_deepfake",
+    "dataset_used": "ASVspoof 2019/2021 LA / FakeAVCeleb (Manual registration)",
+    "training_status": "Requires ASVspoof checkpoint",
+    "evaluation_status": "Dataset unavailable",
+    "checkpoint_availability": "Checkpoint missing",
+    "supported_languages": [
+      "16kHz Mono Audio"
+    ],
+    "last_evaluation_date": null,
+    "metrics": null,
+    "inference_availability": "Checkpoint missing"
+  }
+]

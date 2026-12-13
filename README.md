@@ -1,57 +1,39 @@
-# SafeNet – AI-Powered Multimodal Cyber Safety and Digital Fraud Awareness Application
+# TruthLens – AI-Powered Digital Trust & Safety Platform
 
-**Tagline:** *Learn. Stay Alert. Stay Safe.*
+**Tagline:** *Detect. Verify. Explain. Protect.*
 
-SafeNet is a full-stack cybersecurity awareness, digital fraud detection, legal education, and cybercrime reporting guidance platform built as an academic PBL project.
-
----
-
-## 1. Key Features
-
-- **Multimodal AI Scam Checker (`/scam-checker`)**:
-  - **URL Detection**: Extracts 18 structural URL features (length, subdomains, raw IP, Punycode/homoglyphs, brand impersonation, shorteners, entropy, HTTPS, suspicious TLDs), scores with a trained Random Forest classifier + separate rule-based risk score, guards against SSRF, and supports optional consent-gated reputation checks.
-  - **Text Message Detection**: Reusable NLP service (text normalization, TF-IDF + Logistic Regression classifier, rule-based Indian scam detection across OTP, Fake KYC, UPI, Digital Arrest, Loan, Job, Lottery, Investment, and Phishing scams) that distinguishes general marketing spam from financial fraud.
-  - **Image Detection**: Drag-and-drop image upload (`JPG`, `JPEG`, `PNG`, `WEBP`), OpenCV preprocessing, EasyOCR text extraction, embedded QR detection, Error Level Analysis (ELA) / EXIF metadata forensics, and fake payment screenshot warnings.
-  - **Video Detection**: Async background job processing (`MP4`, `MOV`, `WEBM`, configurable up to 60s / 50MB) with OpenCV frame sampling, face detection + compatible pretrained deepfake classifier (`Inconclusive` if model or face unavailable), FFmpeg audio extraction, Faster Whisper speech transcription (EN/HI/KN), EasyOCR on-screen text deduplication, QR detection, separate media manipulation vs fraud risk fusion, and automatic temporary file deletion unless user consents.
-  - **QR Code Detection**: Live camera scanning (`@zxing/browser`) and server-side image QR decoding (`OpenCV QRCodeDetector`), parsing `upi://pay` fields (`pa`, `pn`, `am`, `tn`) and URLs without initiating payments.
-- **SafeNet AI Assistant (`/ai-assistant` + Floating Widget)**:
-  - RAG pipeline over verified Indian cyber law & regulatory documents (`backend/knowledge_base/`) using Sentence Transformers + FAISS (with TF-IDF offline fallback), configurable Gemini / OpenAI-compatible LLM integration with explicit user consent, clearly labelled Knowledge-Base FAQ Retrieval Mode when no API key is configured, prompt-injection defense, and source citations.
-- **Educational Ecosystem**:
-  - **Video & Guided Tutorials (`/tutorials`)**: 12 categories linked to verified MeitY, RBI, CERT-In, and NCRP portals with progress tracking, captions, and voice narration.
-  - **Interactive Quizzes (`/quizzes`)**: 52 original questions across Beginner, Intermediate, and Advanced levels including educational simulated scam scenarios, immediate feedback, badges, and streaks.
-  - **Personal Cyber Awareness Score (`/profile`)**: Documented 0–100 educational score (50% Quiz Mastery + 30% Module Completion + 20% Consistency & Breadth) with category charts.
-  - **Daily Safety Tips (`/tips`)**: 52 original tips with daily rotation, category filters, bookmarks, sharing, and optional browser notifications.
-  - **Cyber Laws & Regulations (`/laws`)**: Plain-language verified summaries of IT Act 2000 (Sec. 43, 66, 66C, 66D, 66E), DPDP Act 2023, RBI Guidelines, CERT-In Sec. 70B Directions, and Consumer Protection Act 2019.
-  - **Emergency Help (`/emergency`)**: Prominent **1930** click-to-call helpline, `https://cybercrime.gov.in/`, step-by-step response playbooks, and evidence/UTR checklists.
-  - **Senior Citizen Mode (`/senior-mode`)**: Persistent large-text, high-contrast, simplified-navigation accessibility mode with English, Hindi, and Kannada UI + Web Speech TTS/STT.
-  - **Admin Dashboard (`/admin`)**: Role-protected CRUD for tutorials, quizzes, tips, laws, alerts, KB documents, anonymized detection statistics, feedback queue, and genuine ML evaluation JSON reports.
+Upgraded from **SafeNet** on Git branch `truthlens-hackathon` for the HackInfinity Hackathon (*"Create an intelligent solution that detects deepfakes, fraudulent messages, and manipulated digital content while providing understandable risk assessments to users"*). The original SafeNet project state is preserved on branch `main` alongside `backend/safenet_original_backup.db`.
 
 ---
 
-## 2. System Architecture
+## 1. Key TruthLens Capabilities
 
-```
-React + Vite + TypeScript + Tailwind + ZXing + Recharts (http://localhost:5173)
-                         │  REST + JWT + X-Guest-Session
-                         ▼
-FastAPI + Uvicorn + RateLimit/Security Middleware (http://localhost:8000)
-  ├── Auth & Preferences (JWT + bcrypt)
-  ├── Multimodal Detection Services (URL RF, Text TF-IDF/LR, OpenCV+EasyOCR, QR, FFmpeg+Whisper+Deepfake)
-  ├── RAG Assistant (Knowledge Base -> FAISS/SentenceTransformers + TF-IDF fallback -> Optional LLM)
-  ├── Education & Awareness Engine (Tutorials, Quizzes, Tips, Laws, Score, Badges)
-  └── SQLAlchemy ORM -> SQLite (safenet.db) / PostgreSQL-ready
-```
+- **Dual Independent Risk Assessments**: Every scan strictly separates **Fraud Risk** (`Low Risk`, `Suspicious`, `High Risk`, `Inconclusive`) from **Media Manipulation Risk** (`Low Risk`, `Suspicious`, `High Risk`, `Inconclusive`, `Not Applicable`). An authentic video can still promote a financial scam, and an AI-generated clip is not automatically fraudulent.
+- **Unified Multimodal Scam & Manipulation Checker (`/scam-checker` & `/deepfake-detector`)**:
+  - **URL Detection**: 18 structural/lexical features, Random Forest phishing classifier, separate rule risk score, SHAP / tree feature attributions, SSRF protection against localhost/private IPs, and optional consent-gated reputation checks.
+  - **Text Message Detection**: Shared NLP pipeline (text normalization + TF-IDF + Logistic Regression baseline trained on UCI SMS Spam Collection + labelled synthetic Indian digital fraud corpus) supporting English, Hindi, Kannada, and mixed-language scam phrases, inline explainable phrase highlighting, URL/phone/UPI extraction, and spam-vs-fraud distinction.
+  - **Image Detection**: Drag-and-drop upload (`JPG`, `JPEG`, `PNG`, `WEBP`), OpenCV preprocessing, EasyOCR text extraction & bounding boxes, embedded QR decoding, Error Level Analysis (ELA), EXIF/C2PA provenance inspection, perceptual hashing (`pHash`/`dHash`), and optional compatible pretrained image manipulation checkpoint inference (`Organika/sdxl-detector`).
+  - **Video Deepfake & Fraud Detection**: Async background processing (`MP4`, `MOV`, `WEBM`, up to 60s / 50MB configurable) combining OpenCV frame sampling + face detection + compatible deepfake classifier (`dima806/deepfake_vs_real_image_detection`, returning `Inconclusive` if checkpoint or face is absent), FFmpeg + Faster Whisper speech transcription (used strictly for speech fraud detection, never voice anti-spoofing), EasyOCR on-screen text deduplication, QR detection, clickable timestamp evidence timeline, and automatic temporary file deletion unless consented.
+  - **Audio Fraud & Synthetic Voice Detection**: Accepts `MP3`, `WAV`, `M4A`, `OGG` (up to 25MB / 120s), runs Whisper speech transcription -> NLP fraud pipeline + MFCC/acoustic checks and optional ASVspoof anti-spoofing checkpoint inference (`Inconclusive` if AASIST/RawNet2 checkpoint is unavailable).
+  - **QR Code Scanner**: Live camera (`@zxing/browser`) and image QR decoding (`OpenCV QRCodeDetector`), UPI payload inspection (`pa`, `pn`, `am`, `tn`) without initiating payments.
+- **Digital Content Provenance Verification**: EXIF metadata, editing software markers, C2PA container inspection (honestly reporting `"Credentials unavailable"` / `"Verification inconclusive"` without treating missing metadata as tampering proof), and perceptual hash duplicate matching.
+- **Scam Campaign Correlation & Threat Intelligence (`/threat-intelligence`)**: Graph-based NetworkX correlation across masked domains, masked phone numbers, masked UPI IDs, perceptual hashes, and semantic claim similarity, paired with an interactive network visualization, Recharts category analytics, community scam reporting (`/report-scam`), moderation queue, and an explicitly labelled **Synthetic Demonstration Dataset** toggle.
+- **Downloadable PDF Analysis Reports**: ReportLab PDF export (`GET /api/analysis/{id}/report`) including unique analysis ID, dual risk assessments, timestamps/evidence, provenance status, model limitations, applicable Indian cyber laws, and reporting resources.
+- **TruthLens AI Assistant (`/ai-assistant` + Floating Widget)**: Context-aware RAG assistant grounded in India Code, RBI, CERT-In, MeitY, and NCRP documentation, explaining actual detection evidence with prompt-injection guards and EN/HI/KN TTS/STT.
+- **Model Registry (`/models`)**: Transparent live view of checkpoint availability (`Ready`, `Checkpoint missing`, `Dataset unavailable`, `Rule-based fallback`) and held-out evaluation JSON reports (`backend/ml/evaluation/*.json`).
+- **Cyber Laws, Emergency Help & Accessibility Mode**: IT Act 2000 (Sec. 43, 66, 66C, 66D, 66E), DPDP Act 2023, RBI/CERT-In/Consumer Protection Act references, helpline **1930** + `https://cybercrime.gov.in/`, and Senior/Accessibility Mode (`EN`/`HI`/`KN`).
 
 ---
 
-## 3. Installation & Running Locally on Windows
+## 2. Retired SafeNet Educational Features
 
-### Prerequisites
-- **Python 3.11+**
-- **Node.js 20+** and **npm**
-- **FFmpeg**: Bundled automatically via `imageio-ffmpeg` in `requirements.txt`, or install system FFmpeg (`winget install Gyan.FFmpeg`) and optionally set `FFMPEG_PATH` in `backend/.env`.
+Interactive quizzes, video tutorials, daily safety tips pages, learning streaks, badges, and quiz-based cyber awareness scores were removed from the TruthLens UI. Their legacy database tables are preserved non-destructively, and `/api/tutorials`, `/api/quizzes`, `/api/tips` return `410 Gone`.
 
-### Backend Setup (`http://localhost:8000`)
+---
+
+## 3. Running Locally on Windows
+
+### Backend (`http://localhost:8000`)
 ```powershell
 cd safenet/backend
 python -m venv .venv
@@ -59,85 +41,47 @@ python -m venv .venv
 copy .env.example .env
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
-- Swagger API Docs: `http://localhost:8000/docs`
+- Swagger Docs: `http://localhost:8000/docs`
 
-### Frontend Setup (`http://localhost:5173`)
+### Frontend (`http://localhost:5173`)
 ```powershell
 cd safenet/frontend
 npm install
 copy .env.example .env
 npm run dev
 ```
-- Frontend URL: `http://localhost:5173`
 
-### Standalone Desktop App (Windows Native App)
+### Native Windows Desktop App
 ```powershell
 cd safenet
 .\backend\.venv\Scripts\python.exe desktop\desktop_app.py
 ```
-Or double-click `safenet/Launch-SafeNet-App.bat` (uses Windows Edge WebView2 via `pywebview` and automatically boots the FastAPI engine with no browser URL bar). An optional Electron wrapper is also provided in `safenet/desktop/main.js`.
+Or double-click `safenet/Launch-TruthLens-App.bat`.
 
-### Installable PWA (Desktop & Mobile)
-When running `http://localhost:8000` (production bundle) or via HTTPS on mobile, SafeNet registers `manifest.webmanifest` and `sw.js` and displays an **Install App** button in the sidebar/header and browser address bar.
+---
 
-### Docker Compose
+## 4. Datasets, ML Training & Verification Commands
+
+See [`backend/BACKEND_STATUS.md`](backend/BACKEND_STATUS.md) and `backend/ml/datasets/dataset_registry.json` for full details on dataset sources, licenses, and genuine metrics.
+
 ```powershell
-cd safenet
-docker-compose up --build
+cd safenet/backend
+.\.venv\Scripts\python.exe ml\datasets\prepare_datasets.py
+.\.venv\Scripts\python.exe ml\training\train_url_model.py
+.\.venv\Scripts\python.exe ml\training\train_text_model.py
+.\.venv\Scripts\python.exe ml\training\evaluate_models.py
+.\.venv\Scripts\python.exe ml\training\build_knowledge_base.py
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+Frontend tests & build:
+```powershell
+cd safenet/frontend
+npm test -- --run
+npm run build
 ```
 
 ---
 
-## 4. Environment Variables
-
-See `backend/.env.example` and `frontend/.env.example`:
-- `JWT_SECRET_KEY`: Random secret string for signing JWTs.
-- `DATABASE_URL`: Defaults to `sqlite:///./safenet.db`. Swap to `postgresql+psycopg://user:pass@host:5432/safenet` for PostgreSQL migration.
-- `LLM_PROVIDER` (`none` | `gemini` | `openai_compatible`), `GEMINI_API_KEY`, `OPENAI_API_KEY`: Optional LLM keys for generative RAG synthesis (defaults to local Knowledge-Base FAQ Retrieval Mode).
-- `GOOGLE_SAFE_BROWSING_API_KEY` / `VIRUSTOTAL_API_KEY`: Optional URL reputation APIs (requires user opt-in consent).
-- `DEEPFAKE_MODEL_NAME`: Compatible HuggingFace image-classification model ID for face deepfake inspection (`Inconclusive` if weights are not downloaded).
-- `MAX_VIDEO_SIZE_MB=50`, `MAX_VIDEO_DURATION_SECONDS=60`, `VIDEO_FRAME_INTERVAL_SECONDS=1`.
-
----
-
-## 5. Datasets & Model Training Instructions
-
-See `backend/ml/datasets/README.md` for dataset licensing details (UCI SMS Spam Collection CC BY 4.0, UCI Phishing Websites, PhishTank, FaceForensics++, Celeb-DF, FakeAVCeleb).
-
-```powershell
-# 1. Acquire UCI SMS Spam Collection & generate structured Indian fraud / safe URL datasets
-.\.venv\Scripts\python.exe ml/datasets/acquire_datasets.py
-
-# 2. Train URL Random Forest classifier & write ml/evaluation/url_model_eval.json
-.\.venv\Scripts\python.exe ml/training/train_url_model.py
-
-# 3. Train Text TF-IDF + Logistic Regression classifier & write ml/evaluation/text_model_eval.json
-.\.venv\Scripts\python.exe ml/training/train_text_model.py
-```
-
----
-
-## 6. Testing
-
-```powershell
-# Backend tests (unit, integration, auth, SSRF, URL, text, image, QR, video, RAG, admin RBAC)
-.\.venv\Scripts\python.exe -m pytest tests -v
-
-# Frontend navigation & component tests
-cd ../frontend
-npm test
-```
-
----
-
-## 7. Seeded Evaluation Accounts (Local Development Only)
-- **Standard User**: `demo@safenet.example.com` / `Demo@SafeNet2026!`
-- **Administrator**: `admin@safenet.example.com` / `Admin@SafeNet2026!`
-
----
-
-## 8. Known Limitations
-1. **AI Detection**: Heuristic and ML predictions can yield false positives or false negatives; a `Low Risk` result never guarantees safety.
-2. **Pretrained Deepfake / Whisper / EasyOCR Weights**: Large neural model weights (`dima806/deepfake_vs_real_image_detection`, `faster-whisper`, `easyocr`, `all-MiniLM-L6-v2`) require internet download on first inference or local caching; when offline/unavailable, SafeNet explicitly falls back to `Inconclusive` (for deepfake) or rule-based / TF-IDF modes rather than fabricating predictions.
-3. **Optional External Services**: Gemini/OpenAI LLM and Google Safe Browsing require API keys in `backend/.env` and explicit user consent.
-4. **Legal Awareness**: Legal summaries are educational references only and do not constitute professional legal advice.
+## 5. User Accounts & Authentication
+Users register directly via `/auth` (creating real JWT + bcrypt database accounts) or use Guest Mode without signing in.

@@ -5,9 +5,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from app.config import get_settings
-from app.database import Base, SessionLocal, engine
+from app.database import Base, SessionLocal, engine, run_safe_schema_migrations
 from app.middleware.security_middleware import RateLimitAndSecurityMiddleware
-from app.routes import admin, auth, chat, dashboard, detect, education
+from app.routes import admin, auth, chat, dashboard, detect, education, threat_intel
 from app.services.seed_data import seed_database
 
 settings = get_settings()
@@ -16,6 +16,7 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    run_safe_schema_migrations()
     db = SessionLocal()
     try:
         seed_database(db)
@@ -25,9 +26,9 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="SafeNet API",
-    description="AI-Powered Multimodal Cyber Safety and Digital Fraud Awareness Platform",
-    version="1.0.0",
+    title="TruthLens API",
+    description="AI-Powered Digital Trust & Safety Platform — Detect. Verify. Explain. Protect.",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -35,6 +36,7 @@ app.add_middleware(RateLimitAndSecurityMiddleware, requests_per_minute=settings.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-Guest-Session"],
@@ -42,6 +44,7 @@ app.add_middleware(
 
 app.include_router(auth.router, prefix="/api")
 app.include_router(detect.router, prefix="/api")
+app.include_router(threat_intel.router, prefix="/api")
 app.include_router(chat.router, prefix="/api")
 app.include_router(education.router, prefix="/api")
 app.include_router(dashboard.router, prefix="/api")
@@ -57,6 +60,7 @@ def health_check():
     return {
         "status": "ok",
         "service": settings.APP_NAME,
+        "tagline": settings.APP_TAGLINE,
         "llm_provider": settings.LLM_PROVIDER,
     }
 

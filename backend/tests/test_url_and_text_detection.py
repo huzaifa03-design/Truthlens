@@ -1,42 +1,35 @@
-def test_url_phishing_and_official_and_ssrf(client):
-    # Synthetic phishing URL
+def test_url_phishing_official_dual_risk_and_ssrf(client):
     phish = client.post(
         "/api/detect/url",
         json={"url": "http://sbi-kyc-verify-login.example.xyz/update/pan"},
     )
     assert phish.status_code == 200
     p_data = phish.json()
-    assert p_data["risk_level"] == "High Risk"
+    assert p_data["analysis_uid"].startswith("TL-")
+    assert p_data["fraud_risk_level"] == "High Risk"
+    assert p_data["manipulation_risk_level"] == "Not Applicable"
     assert p_data["rule_risk_score"] is not None
     assert len(p_data["indicators"]) >= 2
 
-    # Official site URL
     safe = client.post(
         "/api/detect/url",
         json={"url": "https://cybercrime.gov.in/"},
     )
     assert safe.status_code == 200
-    assert safe.json()["risk_level"] == "Low Risk"
+    assert safe.json()["fraud_risk_level"] == "Low Risk"
 
-    # SSRF private IP / localhost guard
-    ssrf = client.post(
-        "/api/detect/url",
-        json={"url": "http://127.0.0.1:8000/admin"},
-    )
+    # SSRF guards
+    ssrf = client.post("/api/detect/url", json={"url": "http://127.0.0.1:8000/admin"})
     assert ssrf.status_code == 200
     assert ssrf.json()["metadata"]["ssrf_blocked"] is True
-    assert ssrf.json()["risk_level"] == "High Risk"
+    assert ssrf.json()["fraud_risk_level"] == "High Risk"
 
-    ssrf_priv = client.post(
-        "/api/detect/url",
-        json={"url": "http://192.168.1.1/login"},
-    )
+    ssrf_priv = client.post("/api/detect/url", json={"url": "http://192.168.1.1/login"})
     assert ssrf_priv.status_code == 200
     assert ssrf_priv.json()["metadata"]["ssrf_blocked"] is True
 
 
-def test_text_scam_detection_and_promo_distinction(client):
-    # Digital arrest scam
+def test_text_scam_detection_highlighting_and_promo_distinction(client):
     da = client.post(
         "/api/detect/text",
         json={
@@ -45,21 +38,23 @@ def test_text_scam_detection_and_promo_distinction(client):
         },
     )
     assert da.status_code == 200
-    assert da.json()["risk_level"] == "High Risk"
-    assert "Digital Arrest" in da.json()["fraud_category"]
+    da_json = da.json()
+    assert da_json["fraud_risk_level"] == "High Risk"
+    assert da_json["manipulation_risk_level"] == "Not Applicable"
+    assert "Digital Arrest" in da_json["fraud_category"]
+    assert len(da_json["highlighted_phrases"]) >= 1
 
-    # Fake KYC SMS
     kyc = client.post(
         "/api/detect/text",
         json={
-            "text": "URGENT: Your bank KYC is expired and account will be blocked in 2 hours! Update PAN at http://sbi-kyc-verify.example.xyz/update",
+            "text": "URGENT: Your bank KYC is expired and account will be blocked today! Click link http://sbi-kyc-verify.example.xyz and share your OTP immediately.",
             "channel": "sms",
         },
     )
     assert kyc.status_code == 200
-    assert kyc.json()["risk_level"] == "High Risk"
+    assert kyc.json()["fraud_risk_level"] == "High Risk"
+    assert len(kyc.json()["highlighted_phrases"]) >= 2
 
-    # Promotional non-fraud message should NOT be flagged as High Risk financial fraud
     promo = client.post(
         "/api/detect/text",
         json={
@@ -68,8 +63,7 @@ def test_text_scam_detection_and_promo_distinction(client):
         },
     )
     assert promo.status_code == 200
-    assert promo.json()["risk_level"] == "Low Risk"
+    assert promo.json()["fraud_risk_level"] == "Low Risk"
 
-    # Invalid too-short input
     bad = client.post("/api/detect/text", json={"text": "hi"})
     assert bad.status_code == 422

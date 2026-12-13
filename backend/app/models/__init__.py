@@ -1,5 +1,12 @@
 from app.models.user import User, UserPreference, UserFeedback
 from app.models.detection import DetectionRecord, DetectionIndicator
+from app.models.threat_intel import (
+    ScamReport,
+    CampaignCluster,
+    CampaignRelationship,
+    MaskedEntityFingerprint,
+    GeneratedReport,
+)
 from app.models.education import (
     Tutorial,
     TutorialProgress,
@@ -25,6 +32,11 @@ __all__ = [
     "UserFeedback",
     "DetectionRecord",
     "DetectionIndicator",
+    "ScamReport",
+    "CampaignCluster",
+    "CampaignRelationship",
+    "MaskedEntityFingerprint",
+    "GeneratedReport",
     "Tutorial",
     "TutorialProgress",
     "QuizQuestion",

@@ -1,14 +1,14 @@
 {
-  "name": "SafeNet – Cyber Safety Companion",
-  "short_name": "SafeNet",
-  "description": "AI-Powered Multimodal Cyber Safety, Scam Detection, Legal Awareness & 1930 Emergency Help App.",
+  "name": "TruthLens – Digital Trust & Safety",
+  "short_name": "TruthLens",
+  "description": "Detect deepfakes, uncover fraudulent messages, verify provenance, and correlate scam campaigns.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F8F7FF",
-  "theme_color": "#5636B8",
-  "categories": ["security", "education", "utilities"],
+  "background_color": "#080D19",
+  "theme_color": "#6366F1",
+  "categories": ["security", "utilities"],
   "icons": [
     {
       "src": "/icons/icon-192.png",

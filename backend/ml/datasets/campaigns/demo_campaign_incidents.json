@@ -1,0 +1,27 @@
+{
+  "is_demo_synthetic": true,
+  "note": "Synthetic hackathon demonstration incidents only \u2014 never presented as real-world telemetry.",
+  "incidents": [
+    {
+      "modality": "text",
+      "category": "Fake Job Offer",
+      "domain": "careers-vip-task.example.xyz",
+      "upi": "taskdesk@okicici",
+      "phone": "+919876543210"
+    },
+    {
+      "modality": "image",
+      "category": "Fake Job Offer",
+      "domain": "careers-vip-task.example.xyz",
+      "upi": "taskdesk@okicici",
+      "phone": null
+    },
+    {
+      "modality": "video",
+      "category": "Fake Job Offer",
+      "domain": "careers-vip-task.example.xyz",
+      "upi": null,
+      "phone": "+919876543210"
+    }
+  ]
+}

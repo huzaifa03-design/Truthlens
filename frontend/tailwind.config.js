@@ -5,19 +5,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        safenet: {
-          primary: '#5636B8',
-          secondary: '#7655D6',
-          bg: '#F8F7FF',
-          darkBg: '#0E0F1D',
-          darkCard: '#17192E',
+        truthlens: {
+          bg: '#080D19',
+          surface: '#111827',
+          card: '#172033',
+          primary: '#6366F1',
+          cyan: '#06B6D4',
+          text: '#F8FAFC',
         },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 4px 20px -2px rgba(86, 54, 184, 0.08)',
+        card: '0 4px 24px -4px rgba(15, 23, 42, 0.25)',
       },
     },
   },

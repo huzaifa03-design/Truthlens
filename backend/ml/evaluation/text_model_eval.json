@@ -1,6 +1,7 @@
 {
   "model_name": "TFIDF_LogisticRegressionScamClassifier",
-  "dataset_source": "UCI SMS Spam Collection (CC BY 4.0) + SafeNet Indian Digital Fraud Dataset",
+  "best_model_name": "TFIDF_LogisticRegressionScamClassifier",
+  "dataset_source": "UCI SMS Spam Collection (CC BY 4.0) + TruthLens Indian Digital Fraud Dataset (Synthetic)",
   "total_samples_after_dedup": 5205,
   "train_samples": 4164,
   "test_samples": 1041,
@@ -8,6 +9,9 @@
   "precision": 0.9275,
   "recall": 0.9624,
   "f1_score": 0.9446,
+  "roc_auc": 0.998,
+  "false_positive_rate": 0.011,
+  "false_negative_rate": 0.0376,
   "confusion_matrix": [
     [
       898,
@@ -18,7 +22,49 @@
       128
     ]
   ],
-  "avg_inference_time_ms": 0.0003,
-  "trained_at_utc": "2026-12-10T15:33:42.972024+00:00",
-  "notes": "Vectorizer fit strictly on training split only (no test data leakage)."
+  "avg_inference_time_ms": 0.0002,
+  "model_comparison": {
+    "TFIDF_LogisticRegression": {
+      "accuracy": 0.9856,
+      "precision": 0.9275,
+      "recall": 0.9624,
+      "f1_score": 0.9446,
+      "roc_auc": 0.998,
+      "false_positive_rate": 0.011,
+      "false_negative_rate": 0.0376,
+      "confusion_matrix": [
+        [
+          898,
+          10
+        ],
+        [
+          5,
+          128
+        ]
+      ],
+      "avg_inference_time_ms": 0.0002
+    },
+    "TFIDF_MultinomialNB": {
+      "accuracy": 0.9837,
+      "precision": 1.0,
+      "recall": 0.8722,
+      "f1_score": 0.9317,
+      "roc_auc": 0.9928,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.1278,
+      "confusion_matrix": [
+        [
+          908,
+          0
+        ],
+        [
+          17,
+          116
+        ]
+      ],
+      "avg_inference_time_ms": 0.0003
+    }
+  },
+  "trained_at_utc": "2026-12-12T13:46:24.315090+00:00",
+  "notes": "Vectorizer fit strictly on training split only. Synthetic Indian fraud examples are explicitly labelled as synthetic."
 }

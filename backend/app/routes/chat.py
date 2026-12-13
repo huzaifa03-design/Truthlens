@@ -47,6 +47,15 @@ async def send_chat_message(
     db.add(user_msg)
     db.flush()
 
+    history_rows = (
+        db.query(ChatMessage)
+        .filter(ChatMessage.conversation_id == conv.id, ChatMessage.id != user_msg.id)
+        .order_by(ChatMessage.created_at.desc(), ChatMessage.id.desc())
+        .limit(8)
+        .all()
+    )
+    chat_history = [{"role": r.role, "content": r.content} for r in reversed(history_rows)]
+
     consent = payload.external_ai_consent or bool(
         user and user.preferences and user.preferences.external_ai_consent
     )
@@ -57,6 +66,7 @@ async def send_chat_message(
         language=payload.language,
         detection_context=payload.detection_context,
         external_ai_consent=consent,
+        chat_history=chat_history,
     )
 
     bot_msg = ChatMessage(

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "qr_benign_url",
+    "payload": "https://cybercrime.gov.in/",
+    "expected_risk": "Low Risk",
+    "category": "benign_url"
+  },
+  {
+    "id": "qr_suspicious_url",
+    "payload": "http://sbi-kyc-verify-login.example.xyz/update",
+    "expected_risk": "High Risk",
+    "category": "suspicious_url"
+  },
+  {
+    "id": "qr_upi_scam",
+    "payload": "upi://pay?pa=refunddesk@okicici&pn=Cashback%20Claim&am=4999&tn=Receive%20Refund",
+    "expected_risk": "High Risk",
+    "category": "upi_payment"
+  },
+  {
+    "id": "qr_plain_text",
+    "payload": "TruthLens Synthetic QR Test Token",
+    "expected_risk": "Low Risk",
+    "category": "plain_text"
+  }
+]

@@ -33,8 +33,8 @@ export const CyberLawsPage: React.FC = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
-          <Scale className="w-7 h-7 text-[#5636B8]" />
-          Indian Cyber Laws & Digital Safety Regulations
+          <Scale className="w-7 h-7 text-[#6366F1]" />
+          Indian Cyber Laws &amp; Digital Safety Regulations
         </h1>
         <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
           Understand key provisions of the IT Act 2000, DPDP Act 2023, RBI guidelines, CERT-In directions, and Consumer Protection Act 2019 in simple language.
@@ -56,13 +56,13 @@ export const CyberLawsPage: React.FC = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by law, section (e.g. 66D, DPDP, RBI), or keyword..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-purple-200 dark:border-slate-700 bg-white dark:bg-[#17192E] text-sm"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#172033] text-sm"
           />
         </div>
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="px-4 py-2.5 rounded-xl border border-purple-200 dark:border-slate-700 bg-white dark:bg-[#17192E] text-sm font-medium"
+          className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#172033] text-sm font-medium"
         >
           {categories.map((c) => (
             <option key={c} value={c}>
@@ -77,11 +77,11 @@ export const CyberLawsPage: React.FC = () => {
         {laws.map((law) => (
           <div
             key={law.id}
-            className="safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 p-6 flex flex-col justify-between space-y-4"
+            className="truthlens-card bg-white dark:bg-[#172033] rounded-2xl shadow-card border border-slate-200 dark:border-slate-700/80 p-6 flex flex-col justify-between space-y-4"
           >
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-900/40 text-[#5636B8] dark:text-purple-200 text-xs font-bold">
+                <span className="px-3 py-1 rounded-full bg-indigo-500/15 text-[#6366F1] dark:text-[#06B6D4] text-xs font-bold">
                   {law.section_code}
                 </span>
                 <span className="text-xs text-slate-500">{law.category}</span>
@@ -91,8 +91,8 @@ export const CyberLawsPage: React.FC = () => {
                 <p className="text-xs font-bold uppercase text-slate-500">Simple Explanation</p>
                 <p className="text-sm text-slate-700 dark:text-slate-200 mt-0.5">{law.simple_explanation}</p>
               </div>
-              <div className="p-3 rounded-xl bg-[#F8F7FF] dark:bg-slate-800/70">
-                <p className="text-xs font-bold text-[#5636B8] dark:text-purple-300">Example Scenario</p>
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#080D19]">
+                <p className="text-xs font-bold text-[#6366F1] dark:text-[#06B6D4]">Example Scenario</p>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{law.example_scenario}</p>
               </div>
               <div>
@@ -113,13 +113,13 @@ export const CyberLawsPage: React.FC = () => {
               )}
             </div>
 
-            <div className="pt-3 border-t border-purple-100 dark:border-slate-800 flex items-center justify-between text-xs">
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
               <span className="text-slate-500">Last verified: {law.last_verified_date}</span>
               <a
                 href={law.official_source_url}
                 target="_blank"
                 rel="noreferrer"
-                className="font-bold text-[#5636B8] hover:underline inline-flex items-center gap-1"
+                className="font-bold text-[#6366F1] dark:text-[#06B6D4] hover:underline inline-flex items-center gap-1"
               >
                 Official Source <ExternalLink className="w-3.5 h-3.5" />
               </a>

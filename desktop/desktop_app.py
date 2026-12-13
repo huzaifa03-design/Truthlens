@@ -1,6 +1,6 @@
 """
-SafeNet Native Windows Desktop App (PyWebView + Edge WebView2 + FastAPI).
-Starts the FastAPI engine automatically if not already running and opens SafeNet
+TruthLens Native Windows Desktop App (PyWebView + Edge WebView2 + FastAPI).
+Starts the FastAPI engine automatically if not already running and opens TruthLens
 in a dedicated standalone desktop window with no browser URL bar.
 """
 import os
@@ -43,12 +43,12 @@ def main() -> None:
             time.sleep(0.5)
 
     webview.create_window(
-        title="SafeNet – Cyber Safety App",
+        title="TruthLens – AI Digital Trust & Safety",
         url=APP_URL,
         width=1280,
         height=820,
         min_size=(390, 640),
-        background_color="#F8F7FF",
+        background_color="#080D19",
     )
     webview.start(private_mode=False)
 

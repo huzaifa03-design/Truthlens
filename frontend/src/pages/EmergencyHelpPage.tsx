@@ -48,7 +48,7 @@ export const EmergencyHelpPage: React.FC = () => {
           Act Fast: Call 1930 & Report at cybercrime.gov.in
         </h1>
         <p className="text-red-100 text-sm sm:text-base max-w-3xl">
-          SafeNet does not automatically submit complaints on your behalf. Follow these official steps immediately to maximize recovery chances and preserve legal evidence.
+          TruthLens does not automatically submit complaints on your behalf. Follow these official steps immediately to maximize recovery chances and preserve legal evidence.
         </p>
         <div className="flex flex-wrap gap-3 pt-1">
           <a
@@ -71,7 +71,7 @@ export const EmergencyHelpPage: React.FC = () => {
       </div>
 
       {/* Step-by-Step Incident Guidance */}
-      <div className="safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 p-6 space-y-4">
+      <div className="truthlens-card bg-white dark:bg-[#172033] rounded-2xl shadow-card border border-slate-200 dark:border-slate-700/80 p-6 space-y-4">
         <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <ShieldAlert className="w-5 h-5 text-red-600" />
           Step-by-Step Guidance by Incident Type
@@ -84,8 +84,8 @@ export const EmergencyHelpPage: React.FC = () => {
               onClick={() => setSelectedType(k)}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold ${
                 selectedType === k
-                  ? 'bg-[#5636B8] text-white'
-                  : 'bg-[#F8F7FF] dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                  ? 'bg-[#6366F1] text-white'
+                  : 'bg-slate-100 dark:bg-[#080D19] text-slate-700 dark:text-slate-200'
               }`}
             >
               {k}
@@ -103,9 +103,9 @@ export const EmergencyHelpPage: React.FC = () => {
 
       {/* Evidence & Transaction Checklists */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 p-6 space-y-3">
+        <div className="truthlens-card bg-white dark:bg-[#172033] rounded-2xl shadow-card border border-slate-200 dark:border-slate-700/80 p-6 space-y-3">
           <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <CheckSquare className="w-5 h-5 text-[#5636B8]" />
+            <CheckSquare className="w-5 h-5 text-[#6366F1]" />
             Evidence Preservation Checklist
           </h3>
           <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
@@ -117,7 +117,7 @@ export const EmergencyHelpPage: React.FC = () => {
           </ul>
         </div>
 
-        <div className="safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 p-6 space-y-3">
+        <div className="truthlens-card bg-white dark:bg-[#172033] rounded-2xl shadow-card border border-slate-200 dark:border-slate-700/80 p-6 space-y-3">
           <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <CheckSquare className="w-5 h-5 text-red-600" />
             Financial Transaction Details Checklist

@@ -4,11 +4,10 @@
 
 @layer base {
   body {
-    @apply bg-[#F8F7FF] text-slate-900 dark:bg-[#0E0F1D] dark:text-slate-100 transition-colors duration-200;
+    @apply bg-[#F8FAFC] text-slate-900 dark:bg-[#080D19] dark:text-[#F8FAFC] transition-colors duration-200;
   }
 }
 
-/* Senior Citizen Accessibility Mode */
 html.senior-mode {
   font-size: 19px;
 }
@@ -29,6 +28,7 @@ html.high-contrast.dark body {
   color: #ffffff !important;
 }
 
+html.high-contrast .truthlens-card,
 html.high-contrast .safenet-card {
-  border: 2px solid #5636B8 !important;
+  border: 2px solid #6366F1 !important;
 }

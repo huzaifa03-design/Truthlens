@@ -5,7 +5,7 @@ import { useApp } from '../context/AppContext';
 import type { ChatMessage } from '../types';
 
 export const AIAssistantPage: React.FC = () => {
-  const { prefs, updatePrefs, pendingChatContext, setPendingChatContext, speakText } = useApp();
+  const { prefs, pendingChatContext, setPendingChatContext, speakText } = useApp();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [input, setInput] = useState('');
@@ -28,7 +28,7 @@ export const AIAssistantPage: React.FC = () => {
   useEffect(() => {
     if (pendingChatContext) {
       setInput(
-        `Please explain why this ${pendingChatContext.modality.toUpperCase()} scan was marked "${pendingChatContext.risk_level}" (${pendingChatContext.fraud_category}), what precautions I should take, and which Indian cyber laws apply.`
+        `Please explain why this ${pendingChatContext.modality.toUpperCase()} scan received Fraud Risk "${pendingChatContext.fraud_risk_level || pendingChatContext.risk_level}" and Manipulation Risk "${pendingChatContext.manipulation_risk_level || 'Not Applicable'}" (${pendingChatContext.fraud_category}), what evidence was detected, what precautions I should take, and which Indian cyber laws apply.`
       );
     }
   }, [pendingChatContext]);
@@ -69,7 +69,7 @@ export const AIAssistantPage: React.FC = () => {
         {
           id: Date.now() + 1,
           role: 'assistant',
-          content: 'Unable to reach SafeNet AI Assistant right now. For urgent cyber fraud, dial 1930.',
+          content: 'Unable to reach TruthLens AI Assistant right now. For urgent cyber fraud, dial 1930.',
           citations: [],
           mode_used: 'error',
           created_at: new Date().toISOString(),
@@ -110,8 +110,8 @@ export const AIAssistantPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Bot className="w-7 h-7 text-[#5636B8]" />
-            SafeNet AI Cybersecurity Assistant
+            <Bot className="w-7 h-7 text-[#6366F1] dark:text-[#06B6D4]" />
+            TruthLens AI Assistant
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
             Grounded in verified India Code, RBI, CERT-In, MeitY, and NCRP documentation. Never share real OTPs, PINs, or passwords.
@@ -127,38 +127,26 @@ export const AIAssistantPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Consent Notice */}
-      <div className="p-3.5 rounded-2xl bg-white dark:bg-[#17192E] border border-purple-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <label className="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-200">
-          <input
-            type="checkbox"
-            checked={prefs.external_ai_consent}
-            onChange={(e) => updatePrefs({ external_ai_consent: e.target.checked })}
-          />
-          Allow external LLM response synthesis (when API key configured). If unchecked or no key is set, SafeNet uses local Knowledge-Base FAQ Retrieval Mode.
-        </label>
-      </div>
-
       {pendingChatContext && (
-        <div className="p-3.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 text-xs flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs flex items-center justify-between gap-3">
           <span>
-            <strong>Attached Scan Context:</strong> {pendingChatContext.modality.toUpperCase()} · {pendingChatContext.risk_level} ({pendingChatContext.fraud_category})
+            <strong>Attached Scan Context:</strong> {pendingChatContext.analysis_uid || pendingChatContext.modality.toUpperCase()} · Fraud: {pendingChatContext.fraud_risk_level || pendingChatContext.risk_level} · Manipulation: {pendingChatContext.manipulation_risk_level || 'N/A'} ({pendingChatContext.fraud_category})
           </span>
-          <button type="button" onClick={() => setPendingChatContext(null)} className="text-red-600 font-semibold">
+          <button type="button" onClick={() => setPendingChatContext(null)} className="text-red-500 font-semibold">
             Detach
           </button>
         </div>
       )}
 
       {/* Chat Area */}
-      <div className="safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 flex flex-col h-[520px]">
+      <div className="truthlens-card bg-white dark:bg-[#172033] rounded-2xl shadow-card border border-slate-200 dark:border-slate-700/80 flex flex-col h-[520px]">
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {messages.length === 0 && (
             <div className="text-center py-12 space-y-3">
-              <Bot className="w-12 h-12 text-[#5636B8] mx-auto opacity-80" />
-              <p className="font-bold text-slate-800 dark:text-white">Ask SafeNet AI Assistant</p>
+              <Bot className="w-12 h-12 text-[#6366F1] dark:text-[#06B6D4] mx-auto opacity-80" />
+              <p className="font-bold text-slate-800 dark:text-white">Ask TruthLens AI Assistant</p>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
-                Ask about phishing links, UPI/OTP scams, Indian cyber laws, deepfakes, or how to report fraud.
+                Ask about phishing links, deepfake verification, UPI/OTP scams, Indian cyber laws, or how to report fraud.
               </p>
             </div>
           )}
@@ -168,8 +156,8 @@ export const AIAssistantPage: React.FC = () => {
               <div
                 className={`max-w-[85%] rounded-2xl p-4 text-sm space-y-2 ${
                   m.role === 'user'
-                    ? 'bg-[#5636B8] text-white'
-                    : 'bg-[#F8F7FF] dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-purple-100 dark:border-slate-700'
+                    ? 'bg-[#6366F1] text-white'
+                    : 'bg-slate-50 dark:bg-[#080D19] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700'
                 }`}
               >
                 <div className="whitespace-pre-wrap leading-relaxed">{m.content}</div>
@@ -249,7 +237,7 @@ export const AIAssistantPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2.5 rounded-xl bg-[#5636B8] hover:bg-[#7655D6] text-white font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-[#6366F1] hover:bg-[#4F46E5] text-white font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             Send

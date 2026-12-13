@@ -1,0 +1,173 @@
+{
+  "registry_version": "1.0.0",
+  "datasets": [
+    {
+      "name": "UCI SMS Spam Collection",
+      "modality": "text",
+      "official_source_url": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+      "download_instructions": "Automated download supported via ml/datasets/prepare_datasets.py",
+      "license": "CC BY 4.0",
+      "access_requirements": "Public (no registration)",
+      "supported_classes": ["ham", "spam"],
+      "version": "1.0",
+      "preprocessing": "Lowercasing, URL/UPI/currency token normalization, deduplication",
+      "split": "80% train / 20% stratified test (random_state=42)"
+    },
+    {
+      "name": "TruthLens Indian Digital Fraud Dataset (Synthetic Educational)",
+      "modality": "text",
+      "official_source_url": "local://ml/datasets/text/indian_digital_fraud_dataset.csv",
+      "download_instructions": "Generated locally by prepare_datasets.py; labelled explicitly as synthetic.",
+      "license": "Project Educational Use",
+      "access_requirements": "Included locally",
+      "supported_classes": ["OTP Scam", "UPI Scam", "Fake KYC Request", "Digital Arrest Scam", "Fake Job Offer", "Investment Scam", "Loan Scam", "Banking Fraud", "Malicious APK", "Legitimate"],
+      "version": "1.1",
+      "preprocessing": "Same normalization pipeline as inference; deduplicated before train/test split",
+      "split": "80% train / 20% stratified test"
+    },
+    {
+      "name": "PhishTank Verified Phishing Feed",
+      "modality": "url",
+      "official_source_url": "https://phishtank.org/",
+      "download_instructions": "Register for a PhishTank developer key and place verified_online.csv inside ml/datasets/urls/phishtank.csv.",
+      "license": "PhishTank Terms of Service",
+      "access_requirements": "Free registration / API key required; never live-fetch target URLs.",
+      "supported_classes": ["phishing", "legitimate"],
+      "version": "Rolling",
+      "preprocessing": "Extract 18 structural URL features identical to inference extractor.",
+      "split": "75% train / 25% stratified test"
+    },
+    {
+      "name": "UCI Phishing Websites Dataset",
+      "modality": "url",
+      "official_source_url": "https://archive.ics.uci.edu/dataset/327/phishing+websites",
+      "download_instructions": "Download ARFF/CSV from UCI. Note: contains precomputed DOM/WHOIS features that cannot be reproduced solely from raw URL strings; use only structural URL features for live URL inference.",
+      "license": "CC BY 4.0",
+      "access_requirements": "Public",
+      "supported_classes": ["phishing", "legitimate"],
+      "version": "1.0",
+      "preprocessing": "Filter to URL-string reproducible features only.",
+      "split": "Benchmark reference"
+    },
+    {
+      "name": "TruthLens Safe URL Benchmark (Synthetic + Official)",
+      "modality": "url",
+      "official_source_url": "local://ml/datasets/urls/url_phishing_benchmark.csv",
+      "download_instructions": "Generated locally using safe .example phishing patterns and official public portals.",
+      "license": "Project Educational Use",
+      "access_requirements": "Included locally",
+      "supported_classes": ["phishing", "legitimate"],
+      "version": "1.1",
+      "preprocessing": "18 reproducible lexical/structural URL features",
+      "split": "75% train / 25% stratified test"
+    },
+    {
+      "name": "CASIA v2.0 Image Tampering Dataset",
+      "modality": "image",
+      "official_source_url": "https://github.com/namtpham/casia2groundtruth",
+      "download_instructions": "Download CASIA v2.0 and extract Au/ (authentic) and Tp/ (tampered) into ml/datasets/images/casia2/.",
+      "license": "Academic Research Use",
+      "access_requirements": "Manual download",
+      "supported_classes": ["authentic", "spliced/copy-move"],
+      "version": "2.0",
+      "preprocessing": "Resize to 224x224 or 384x384; normalize per pretrained backbone",
+      "split": "Image-level disjoint train/val/test"
+    },
+    {
+      "name": "Columbia Uncompressed Image Splicing Dataset",
+      "modality": "image",
+      "official_source_url": "https://www.ee.columbia.edu/ln/dvmm/downloads/AuthSplicedDataSet/AuthSplicedDataSet.htm",
+      "download_instructions": "Manual download from Columbia DVMM into ml/datasets/images/columbia/.",
+      "license": "Academic Research Use",
+      "access_requirements": "Manual download",
+      "supported_classes": ["authentic", "spliced"],
+      "version": "1.0",
+      "preprocessing": "Patch or full-frame normalization",
+      "split": "Evaluation benchmark"
+    },
+    {
+      "name": "GenImage AI-Generated Image Dataset",
+      "modality": "image",
+      "official_source_url": "https://github.com/GenImage-Dataset/GenImage",
+      "download_instructions": "Follow GenImage instructions to download subsets into ml/datasets/images/genimage/.",
+      "license": "MIT / Research Terms (per generator subset)",
+      "access_requirements": "Manual download (large storage)",
+      "supported_classes": ["nature", "ai_generated"],
+      "version": "1.0",
+      "preprocessing": "224x224 RGB ImageNet/CLIP normalization",
+      "split": "Official train/val splits"
+    },
+    {
+      "name": "FaceForensics++",
+      "modality": "video",
+      "official_source_url": "https://github.com/ondyari/FaceForensics",
+      "download_instructions": "Submit official access request form to obtain download script; place videos under ml/datasets/videos/ffpp/.",
+      "license": "FaceForensics++ Terms (Academic)",
+      "access_requirements": "Signed request form approval required",
+      "supported_classes": ["original", "Deepfakes", "Face2Face", "FaceSwap", "NeuralTextures"],
+      "version": "c23/c40",
+      "preprocessing": "Frame sampling + face detection + aligned face crop",
+      "split": "Video/identity-disjoint train/val/test"
+    },
+    {
+      "name": "Celeb-DF (v2)",
+      "modality": "video",
+      "official_source_url": "https://github.com/yuezunli/celeb-deepfakeforensics",
+      "download_instructions": "Request Google Drive access via official repo form; place under ml/datasets/videos/celebdf/.",
+      "license": "Celeb-DF Research License",
+      "access_requirements": "Signed license agreement required",
+      "supported_classes": ["Celeb-real", "YouTube-real", "Celeb-synthesis"],
+      "version": "v2",
+      "preprocessing": "1 fps sampling + face crop",
+      "split": "Official test list (identity-disjoint)"
+    },
+    {
+      "name": "Deepfake Detection Challenge (DFDC)",
+      "modality": "video",
+      "official_source_url": "https://www.kaggle.com/c/deepfake-detection-challenge/data",
+      "download_instructions": "Accept Kaggle competition rules and download via Kaggle CLI into ml/datasets/videos/dfdc/.",
+      "license": "DFDC Competition / Research Terms",
+      "access_requirements": "Kaggle account & rules acceptance",
+      "supported_classes": ["REAL", "FAKE"],
+      "version": "1.0",
+      "preprocessing": "Face extraction + temporal frame sampling",
+      "split": "Video-disjoint evaluation"
+    },
+    {
+      "name": "FakeAVCeleb Audio-Visual Deepfake Dataset",
+      "modality": "video_audio",
+      "official_source_url": "https://github.com/DASH-Lab/FakeAVCeleb",
+      "download_instructions": "Request access form from DASH-Lab; extract to ml/datasets/audio/fakeavceleb/.",
+      "license": "Academic Research License",
+      "access_requirements": "Signed request form required",
+      "supported_classes": ["RealVideo-RealAudio", "FakeVideo-RealAudio", "RealVideo-FakeAudio", "FakeVideo-FakeAudio"],
+      "version": "1.2",
+      "preprocessing": "16kHz mono audio resampling + face frame extraction",
+      "split": "Speaker-disjoint split"
+    },
+    {
+      "name": "ASVspoof 2019 / 2021 Logical Access",
+      "modality": "audio",
+      "official_source_url": "https://www.asvspoof.org/",
+      "download_instructions": "Download ASVspoof LA archive from Edinburgh DataShare / official site into ml/datasets/audio/asvspoof/.",
+      "license": "ODC-BY / ASVspoof Terms",
+      "access_requirements": "Public registration on ASVspoof / DataShare",
+      "supported_classes": ["bonafide", "spoof"],
+      "version": "2019-LA / 2021-LA",
+      "preprocessing": "16kHz mono PCM, log-Mel spectrogram / MFCC / raw waveform windowing",
+      "split": "Official train / dev / eval speaker-disjoint splits"
+    },
+    {
+      "name": "TruthLens Synthetic QR Testing Dataset",
+      "modality": "qr",
+      "official_source_url": "local://ml/datasets/qr/",
+      "download_instructions": "Generated locally by prepare_datasets.py",
+      "license": "Project Educational Use",
+      "access_requirements": "Included locally",
+      "supported_classes": ["benign_url", "suspicious_url", "upi_payment", "plain_text", "blurred", "rotated", "invalid"],
+      "version": "1.0",
+      "preprocessing": "OpenCV QRCodeDetector + adaptive threshold + URL/UPI inspection",
+      "split": "Evaluation suite"
+    }
+  ]
+}

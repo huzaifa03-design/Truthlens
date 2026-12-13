@@ -3,7 +3,7 @@ def test_register_login_profile_and_delete(client):
         "/api/auth/register",
         json={
             "full_name": "Priya Tester",
-            "email": "priya.test@safenet.example.com",
+            "email": "priya.test@truthlens.example.com",
             "password": "StrongPassword@123",
             "language": "en",
         },
@@ -18,7 +18,7 @@ def test_register_login_profile_and_delete(client):
         "/api/auth/register",
         json={
             "full_name": "Priya Dup",
-            "email": "priya.test@safenet.example.com",
+            "email": "priya.test@truthlens.example.com",
             "password": "StrongPassword@123",
             "language": "en",
         },
@@ -28,14 +28,14 @@ def test_register_login_profile_and_delete(client):
     # Login
     login = client.post(
         "/api/auth/login",
-        json={"email": "priya.test@safenet.example.com", "password": "StrongPassword@123"},
+        json={"email": "priya.test@truthlens.example.com", "password": "StrongPassword@123"},
     )
     assert login.status_code == 200
 
     # /auth/me & preferences
     me = client.get("/api/auth/me", headers=headers)
     assert me.status_code == 200
-    assert me.json()["email"] == "priya.test@safenet.example.com"
+    assert me.json()["email"] == "priya.test@truthlens.example.com"
 
     pref = client.put(
         "/api/auth/preferences",
@@ -43,7 +43,7 @@ def test_register_login_profile_and_delete(client):
         json={
             "language": "hi",
             "senior_mode": True,
-            "dark_mode": False,
+            "dark_mode": True,
             "high_contrast": True,
             "voice_enabled": True,
             "notifications_enabled": False,
@@ -53,11 +53,13 @@ def test_register_login_profile_and_delete(client):
     assert pref.status_code == 200
     assert pref.json()["preferences"]["senior_mode"] is True
 
-    # Dashboard & awareness score
+    # TruthLens dashboard returns actual_stats without removed quiz-based awareness_score
     dash = client.get("/api/dashboard", headers=headers)
     assert dash.status_code == 200
-    assert dash.json()["authenticated"] is True
-    assert dash.json()["awareness_score"] is not None
+    d_json = dash.json()
+    assert d_json["authenticated"] is True
+    assert "actual_stats" in d_json
+    assert "awareness_score" not in d_json
 
     # Account deletion
     deleted = client.delete("/api/auth/account", headers=headers)
@@ -70,3 +72,4 @@ def test_guest_dashboard(client):
     resp = client.get("/api/dashboard")
     assert resp.status_code == 200
     assert resp.json()["authenticated"] is False
+    assert "actual_stats" in resp.json()

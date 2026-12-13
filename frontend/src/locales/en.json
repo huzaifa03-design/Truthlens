@@ -1,22 +1,22 @@
 {
-  "welcomeHeading": "Welcome to SafeNet!",
-  "tagline": "Learn. Stay Alert. Stay Safe.",
-  "heroDescription": "Identify potential digital threats, improve cybersecurity awareness and protect yourself from online fraud.",
+  "welcomeHeading": "Can You Trust What You See Online?",
+  "tagline": "Detect. Verify. Explain. Protect.",
+  "heroDescription": "Detect deepfakes, uncover digital fraud and verify suspicious content using intelligent multimodal AI.",
   "nav": {
     "home": "Home",
     "scamChecker": "Scam Checker",
-    "tutorials": "Tutorials",
-    "quizzes": "Quizzes",
-    "cyberLaws": "Cyber Laws",
+    "deepfakeDetector": "Deepfake Detector",
+    "threatIntel": "Threat Intelligence",
     "aiAssistant": "AI Assistant",
-    "more": "More",
-    "dailyTips": "Daily Safety Tips",
+    "cyberLaws": "Cyber Laws",
+    "reportScam": "Report Scam",
+    "history": "Analysis History",
     "emergencyHelp": "Emergency Help",
-    "seniorMode": "Senior Citizen Mode",
-    "history": "Detection History",
-    "profile": "User Profile",
+    "models": "Model Registry",
+    "seniorMode": "Accessibility Mode",
+    "profile": "Profile",
     "settings": "Settings",
-    "admin": "Admin Dashboard"
+    "admin": "Admin"
   },
   "emergency": {
     "banner": "Victim of Cyber Financial Fraud? Call 1930 Immediately or Report at cybercrime.gov.in",
@@ -24,10 +24,10 @@
     "reportPortal": "Open cybercrime.gov.in"
   },
   "senior": {
-    "title": "Senior Citizen Easy & Safe Mode",
-    "subtitle": "Large text, high contrast, voice guidance, and one-tap scam & emergency help.",
+    "title": "Accessibility & Senior-Friendly Mode",
+    "subtitle": "Large text, high contrast, voice guidance, and one-tap content verification & emergency help.",
     "listenBtn": "Listen to Instructions",
-    "checkLinkOrMsg": "Check Suspicious Link or Message",
+    "checkLinkOrMsg": "Verify Suspicious Link or Message",
     "callHelp": "Get Emergency Help (1930)"
   }
 }

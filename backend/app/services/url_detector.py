@@ -1,6 +1,7 @@
 import ipaddress
 import math
 import re
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
@@ -9,8 +10,9 @@ import joblib
 import numpy as np
 from sqlalchemy.orm import Session
 from app.config import get_settings
-from app.services.legal_helper import get_recommended_tutorial_slug, get_relevant_laws
+from app.services.legal_helper import get_relevant_laws
 from app.utils.ssrf import validate_public_url
+from ml.explainability.explainer import explain_tree_prediction
 
 settings = get_settings()
 
@@ -45,10 +47,9 @@ SUSPICIOUS_TLDS = {
     "click", "link", "loan", "buzz", "tk", "ml", "ga", "cf", "gq", "info",
 }
 
-# Synthetic/known test malicious domain patterns (never live-fetched)
 KNOWN_SUSPICIOUS_PATTERNS = [
     "sbi-kyc", "hdfc-verify", "paytm-claim", "npci-refund", "challan-pay",
-    "aadhaar-update", "lottery-winner", "phishing-demo.example",
+    "aadhaar-update", "lottery-winner", "phishing-demo.example", "careers-vip-task",
 ]
 
 URL_FEATURE_NAMES = [
@@ -73,26 +74,39 @@ URL_FEATURE_NAMES = [
 ]
 
 _rf_model_cache = None
+_rf_model_name_cache = None
 _rf_model_loaded = False
 
 
 def _load_url_model():
-    global _rf_model_cache, _rf_model_loaded
+    global _rf_model_cache, _rf_model_name_cache, _rf_model_loaded
     if _rf_model_loaded:
-        return _rf_model_cache
+        return _rf_model_cache, _rf_model_name_cache
     _rf_model_loaded = True
-    model_path = Path(settings.MODEL_DIR) / "url_rf_model.joblib"
-    if model_path.exists():
-        try:
-            _rf_model_cache = joblib.load(model_path)
-        except Exception:
-            _rf_model_cache = None
-    return _rf_model_cache
+    for fname, mname in (
+        ("url_best_model.joblib", "URLBestClassifier"),
+        ("url_rf_model.joblib", "RandomForestPhishingClassifier"),
+    ):
+        model_path = Path(settings.MODEL_DIR) / fname
+        if model_path.exists():
+            try:
+                loaded = joblib.load(model_path)
+                if isinstance(loaded, dict) and "model" in loaded:
+                    _rf_model_cache = loaded["model"]
+                    _rf_model_name_cache = loaded.get("model_name", mname)
+                else:
+                    _rf_model_cache = loaded
+                    _rf_model_name_cache = type(loaded).__name__
+                break
+            except Exception:
+                _rf_model_cache = None
+    return _rf_model_cache, _rf_model_name_cache
 
 
 def reset_url_model_cache():
-    global _rf_model_cache, _rf_model_loaded
+    global _rf_model_cache, _rf_model_name_cache, _rf_model_loaded
     _rf_model_cache = None
+    _rf_model_name_cache = None
     _rf_model_loaded = False
 
 
@@ -134,7 +148,6 @@ def extract_url_features(url: str) -> Dict[str, Any]:
 
     is_https = 1 if parsed.scheme == "https" else 0
     is_shortener = 1 if hostname in URL_SHORTENERS or any(hostname.endswith(f".{s}") for s in URL_SHORTENERS) else 0
-
     has_punycode_or_non_ascii = 1 if ("xn--" in hostname or any(ord(c) > 127 for c in candidate)) else 0
 
     lower_full = candidate.lower()
@@ -149,7 +162,7 @@ def extract_url_features(url: str) -> Dict[str, Any]:
     num_digits = sum(c.isdigit() for c in hostname)
     domain_entropy = round(_shannon_entropy(hostname), 3)
 
-    features = {
+    return {
         "url_length": len(candidate),
         "hostname_length": len(hostname),
         "path_length": len(path_query),
@@ -168,14 +181,12 @@ def extract_url_features(url: str) -> Dict[str, Any]:
         "domain_entropy": domain_entropy,
         "has_at_symbol": 1 if "@" in candidate else 0,
         "has_double_slash_in_path": 1 if "//" in (parsed.path or "") else 0,
-        # Extra human-readable details
         "_hostname": hostname,
         "_matched_keywords": kw_hits,
         "_matched_brands": matched_brands,
         "_tld": tld,
         "_is_official": is_official,
     }
-    return features
 
 
 def features_to_vector(feat: Dict[str, Any]) -> np.ndarray:
@@ -183,7 +194,6 @@ def features_to_vector(feat: Dict[str, Any]) -> np.ndarray:
 
 
 async def _check_optional_reputation(url: str) -> Optional[Dict[str, Any]]:
-    """Query Google Safe Browsing or VirusTotal only if API key configured and URL passes SSRF checks."""
     ok, _ = validate_public_url(url, resolve_dns=True)
     if not ok:
         return None
@@ -191,7 +201,7 @@ async def _check_optional_reputation(url: str) -> Optional[Dict[str, Any]]:
     if settings.GOOGLE_SAFE_BROWSING_API_KEY:
         endpoint = f"https://safebrowsing.googleapis.com/v4/threatMatches:find?key={settings.GOOGLE_SAFE_BROWSING_API_KEY}"
         payload = {
-            "client": {"clientId": "safenet-edu", "clientVersion": "1.0.0"},
+            "client": {"clientId": "truthlens-app", "clientVersion": "1.1.0"},
             "threatInfo": {
                 "threatTypes": ["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE"],
                 "platformTypes": ["ANY_PLATFORM"],
@@ -203,13 +213,8 @@ async def _check_optional_reputation(url: str) -> Optional[Dict[str, Any]]:
             async with httpx.AsyncClient(timeout=5.0) as client:
                 resp = await client.post(endpoint, json=payload)
                 if resp.status_code == 200:
-                    data = resp.json()
-                    matches = data.get("matches", [])
-                    return {
-                        "provider": "Google Safe Browsing",
-                        "flagged": len(matches) > 0,
-                        "details": matches,
-                    }
+                    matches = resp.json().get("matches", [])
+                    return {"provider": "Google Safe Browsing", "flagged": len(matches) > 0, "details": matches}
         except Exception:
             return {"provider": "Google Safe Browsing", "flagged": None, "error": "Lookup unavailable"}
     return None
@@ -221,23 +226,34 @@ async def analyze_url(
     check_reputation: bool = False,
     external_consent: bool = False,
 ) -> Dict[str, Any]:
+    t0 = time.perf_counter()
     raw_url = url.strip()
     is_valid, reason = validate_public_url(raw_url, resolve_dns=False)
     if not is_valid:
+        risk = "High Risk" if "Blocked" in reason else "Inconclusive"
         return {
             "modality": "url",
             "input_summary": raw_url[:180],
-            "risk_level": "High Risk" if "Blocked" in reason else "Inconclusive",
+            "risk_level": risk,
+            "fraud_risk_level": risk,
+            "manipulation_risk_level": "Not Applicable",
             "fraud_category": "Restricted / Invalid Target URL",
             "model_confidence": None,
-            "model_name": None,
+            "model_name": "SSRFValidationGuard",
+            "model_version": "1.1.0",
+            "model_availability": "Rule-based guard",
             "rule_risk_score": 0.9 if "Blocked" in reason else 0.3,
+            "media_manipulation_status": "Not Applicable",
+            "processing_time_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            "limitations": "URL failed public-scheme or SSRF validation and was never fetched.",
             "indicators": [
                 {
                     "indicator_type": "ssrf_or_validation_guard",
+                    "source_modality": "url",
                     "severity": "high" if "Blocked" in reason else "medium",
                     "description": reason,
                     "evidence": raw_url[:120],
+                    "model_or_rule": "SSRF Guard",
                 }
             ],
             "explanation": f"URL analysis stopped by safety validation: {reason}",
@@ -246,7 +262,6 @@ async def analyze_url(
                 "Verify full public https:// web addresses before visiting.",
             ],
             "legal_references": [],
-            "recommended_tutorial_slug": "phishing-attacks-explained",
             "metadata": {"ssrf_blocked": "Blocked" in reason},
         }
 
@@ -254,121 +269,76 @@ async def analyze_url(
     indicators: List[Dict[str, Any]] = []
     rule_score = 0.0
 
+    def add_ind(ind_type: str, sev: str, desc: str, ev: str, rule_name: str):
+        indicators.append({
+            "indicator_type": ind_type,
+            "source_modality": "url",
+            "severity": sev,
+            "description": desc,
+            "evidence": ev,
+            "model_or_rule": rule_name,
+        })
+
     if feat["has_ip_address"]:
         rule_score += 0.30
-        indicators.append({
-            "indicator_type": "raw_ip_address",
-            "severity": "high",
-            "description": "URL uses a raw numeric IP address instead of a registered domain name.",
-            "evidence": feat["_hostname"],
-        })
+        add_ind("raw_ip_address", "high", "URL uses a raw numeric IP address instead of a registered domain name.", feat["_hostname"], "URL Lexical Rule")
 
     if feat["brand_impersonation_flag"]:
         rule_score += 0.35
-        indicators.append({
-            "indicator_type": "brand_impersonation",
-            "severity": "high",
-            "description": f"Domain references trusted brand(s) ({', '.join(feat['_matched_brands'])}) outside official domains.",
-            "evidence": feat["_hostname"],
-        })
+        add_ind("brand_impersonation", "high", f"Domain references trusted brand(s) ({', '.join(feat['_matched_brands'])}) outside official domains.", feat["_hostname"], "Brand Impersonation Rule")
 
     if feat["has_punycode_or_non_ascii"]:
         rule_score += 0.30
-        indicators.append({
-            "indicator_type": "punycode_homoglyph",
-            "severity": "high",
-            "description": "Contains Punycode ('xn--') or non-ASCII lookalike characters that can disguise domains.",
-            "evidence": feat["_hostname"],
-        })
+        add_ind("punycode_homoglyph", "high", "Contains Punycode ('xn--') or non-ASCII lookalike characters.", feat["_hostname"], "IDN Homoglyph Rule")
 
     if feat["is_shortener"]:
         rule_score += 0.22
-        indicators.append({
-            "indicator_type": "url_shortener",
-            "severity": "medium",
-            "description": "Uses a URL shortening service which conceals the true destination address.",
-            "evidence": feat["_hostname"],
-        })
+        add_ind("url_shortener", "medium", "Uses a URL shortening service which hides the true destination.", feat["_hostname"], "URL Shortener Rule")
 
     if not feat["is_https"]:
         rule_score += 0.14
-        indicators.append({
-            "indicator_type": "no_https",
-            "severity": "medium",
-            "description": "Connection uses unencrypted HTTP instead of HTTPS.",
-            "evidence": "http://",
-        })
+        add_ind("no_https", "medium", "Connection uses unencrypted HTTP instead of HTTPS.", "http://", "Transport Rule")
 
     if feat["suspicious_keyword_count"] > 0:
-        pts = min(0.25, 0.08 * feat["suspicious_keyword_count"])
-        rule_score += pts
-        indicators.append({
-            "indicator_type": "suspicious_keywords",
-            "severity": "medium" if feat["suspicious_keyword_count"] < 2 else "high",
-            "description": f"Contains phishing-associated terms: {', '.join(feat['_matched_keywords'][:6])}.",
-            "evidence": ", ".join(feat["_matched_keywords"][:6]),
-        })
+        rule_score += min(0.25, 0.08 * feat["suspicious_keyword_count"])
+        add_ind("suspicious_keywords", "medium" if feat["suspicious_keyword_count"] < 2 else "high", f"Contains phishing-associated terms: {', '.join(feat['_matched_keywords'][:6])}.", ", ".join(feat["_matched_keywords"][:6]), "Keyword Rule")
 
     if feat["num_subdomains"] >= 3:
         rule_score += 0.16
-        indicators.append({
-            "indicator_type": "excessive_subdomains",
-            "severity": "medium",
-            "description": f"Excessive subdomain nesting ({feat['num_subdomains']} subdomains) often used to mimic trusted URLs.",
-            "evidence": feat["_hostname"],
-        })
+        add_ind("excessive_subdomains", "medium", f"Excessive subdomain nesting ({feat['num_subdomains']} subdomains).", feat["_hostname"], "Subdomain Rule")
 
     if feat["url_length"] > 90 or feat["special_char_count"] >= 6 or feat["num_hyphens"] >= 3:
         rule_score += 0.12
-        indicators.append({
-            "indicator_type": "obfuscated_url_structure",
-            "severity": "medium",
-            "description": "Unusually long URL, multiple hyphens, or excessive special characters.",
-            "evidence": f"length={feat['url_length']}, hyphens={feat['num_hyphens']}",
-        })
+        add_ind("obfuscated_url_structure", "medium", "Unusually long URL, multiple hyphens, or excessive special characters.", f"length={feat['url_length']}, hyphens={feat['num_hyphens']}", "Structure Rule")
 
     if feat["suspicious_tld_flag"]:
         rule_score += 0.14
-        indicators.append({
-            "indicator_type": "high_risk_tld",
-            "severity": "medium",
-            "description": f"Uses a domain extension (.{feat['_tld']}) frequently abused in disposable scam campaigns.",
-            "evidence": f".{feat['_tld']}",
-        })
+        add_ind("high_risk_tld", "medium", f"Uses a domain extension (.{feat['_tld']}) frequently abused in disposable scam campaigns.", f".{feat['_tld']}", "TLD Rule")
 
     if any(pat in raw_url.lower() for pat in KNOWN_SUSPICIOUS_PATTERNS):
         rule_score += 0.35
-        indicators.append({
-            "indicator_type": "known_scam_pattern",
-            "severity": "high",
-            "description": "Matches known synthetic/phishing URL campaign pattern.",
-            "evidence": feat["_hostname"],
-        })
+        add_ind("known_scam_pattern", "high", "Matches known synthetic/phishing URL campaign pattern.", feat["_hostname"], "Known Pattern Rule")
 
     if feat["has_at_symbol"]:
         rule_score += 0.25
-        indicators.append({
-            "indicator_type": "at_symbol_redirect",
-            "severity": "high",
-            "description": "Contains '@' symbol in URL which can obscure the actual target host.",
-            "evidence": "@",
-        })
+        add_ind("at_symbol_redirect", "high", "Contains '@' symbol in URL which can obscure the actual target host.", "@", "URL Redirection Rule")
 
     if feat["_is_official"]:
         rule_score = max(0.0, rule_score - 0.30)
 
     rule_risk_score = round(min(1.0, rule_score), 3)
 
-    # Genuine ML Random Forest prediction if trained model exists
-    model = _load_url_model()
+    model, loaded_mname = _load_url_model()
     model_confidence: Optional[float] = None
     model_name: Optional[str] = None
+    shap_explanations: List[Dict[str, Any]] = []
     if model is not None:
         vec = features_to_vector(feat)
         try:
             probs = model.predict_proba(vec)[0]
             model_confidence = round(float(probs[1]), 3)
-            model_name = "RandomForestPhishingClassifier"
+            model_name = loaded_mname or "URLPhishingClassifier"
+            shap_explanations = explain_tree_prediction(model, vec, URL_FEATURE_NAMES, top_k=5)
         except Exception:
             model_confidence = None
 
@@ -377,18 +347,12 @@ async def analyze_url(
         reputation_result = await _check_optional_reputation(raw_url)
         if reputation_result and reputation_result.get("flagged") is True:
             rule_risk_score = max(rule_risk_score, 0.92)
-            indicators.append({
-                "indicator_type": "reputation_blocklist_hit",
-                "severity": "high",
-                "description": f"Flagged by {reputation_result['provider']}.",
-                "evidence": raw_url[:100],
-            })
+            add_ind("reputation_blocklist_hit", "high", f"Flagged by {reputation_result['provider']}.", raw_url[:100], reputation_result["provider"])
 
     combined_signal = rule_risk_score
     if model_confidence is not None:
         combined_signal = round(0.55 * model_confidence + 0.45 * rule_risk_score, 3)
 
-    # Ensure obvious strong rule hits aren't diluted if ML model sees an unseen pattern
     if rule_risk_score >= 0.65:
         combined_signal = max(combined_signal, rule_risk_score)
     if feat["_is_official"] and rule_risk_score < 0.2:
@@ -407,16 +371,16 @@ async def analyze_url(
     explanation_parts = []
     if model_name and model_confidence is not None:
         explanation_parts.append(
-            f"Evaluated by {model_name} (phishing probability: {model_confidence * 100:.1f}%) and deterministic URL heuristics (rule score: {rule_risk_score * 100:.0f}/100)."
+            f"Evaluated by {model_name} (calibrated phishing probability: {model_confidence * 100:.1f}%) alongside deterministic URL heuristics (rule score: {rule_risk_score * 100:.0f}/100)."
         )
     else:
         explanation_parts.append(
-            f"Evaluated in clearly labelled Rule-Based Detection Mode (rule score: {rule_risk_score * 100:.0f}/100) because the serialized ML model is not loaded."
+            f"Evaluated in Rule-Based Fallback Mode (rule score: {rule_risk_score * 100:.0f}/100)."
         )
     if indicators:
         explanation_parts.append(f"Detected {len(indicators)} structural warning indicator(s).")
     else:
-        explanation_parts.append("No structural phishing indicators were triggered in the URL string. Note that low risk does not guarantee website safety.")
+        explanation_parts.append("No structural phishing indicators triggered. Low risk never guarantees safety.")
 
     precautions = [
         "Do not enter passwords, OTPs, card CVVs, or UPI PINs on unverified websites.",
@@ -427,24 +391,34 @@ async def analyze_url(
         precautions.insert(0, "Avoid clicking shortened URLs from unknown senders without verifying the destination.")
 
     legal_refs = get_relevant_laws(db, fraud_category) if db is not None else []
+    proc_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
     return {
         "modality": "url",
         "input_summary": raw_url[:240],
         "risk_level": risk_level,
+        "fraud_risk_level": risk_level,
+        "manipulation_risk_level": "Not Applicable",
         "fraud_category": fraud_category,
         "model_confidence": model_confidence,
         "model_name": model_name or "RuleBasedURLAnalyzer",
+        "model_version": "1.1.0",
+        "model_availability": "Ready" if model_confidence is not None else "Rule-based fallback",
         "rule_risk_score": rule_risk_score,
         "media_manipulation_status": "Not Applicable",
+        "processing_time_ms": proc_ms,
+        "limitations": (
+            "Lexical URL models inspect domain structure without opening or crawling live page content. "
+            "New phishing URLs on compromised legitimate hosts may evade lexical checks."
+        ),
         "indicators": indicators,
         "explanation": " ".join(explanation_parts),
         "precautions": precautions,
         "legal_references": legal_refs,
-        "recommended_tutorial_slug": get_recommended_tutorial_slug(fraud_category),
         "metadata": {
             "extracted_features": {k: v for k, v in feat.items() if not k.startswith("_")},
             "hostname": feat["_hostname"],
+            "shap_explanations": shap_explanations,
             "reputation_check": reputation_result,
             "detection_mode": "ml_plus_rules" if model_confidence is not None else "rule_based_only",
         },

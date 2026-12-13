@@ -17,15 +17,22 @@ export interface User {
   role: 'user' | 'admin';
   current_streak: number;
   created_at: string;
-  preferences: UserPreferences;
+  preferences: UserPreferenceState;
 }
+
+export type UserPreferenceState = UserPreferences;
 
 export interface DetectionIndicator {
   indicator_type: string;
+  source_modality?: string;
   severity: 'low' | 'medium' | 'high';
   description: string;
   evidence?: string | null;
+  model_or_rule?: string | null;
+  confidence?: number | null;
+  bounding_box?: number[] | null;
   timestamp_seconds?: number | null;
+  timestamp_end_seconds?: number | null;
 }
 
 export interface LegalReference {
@@ -34,67 +41,47 @@ export interface LegalReference {
   official_source_url: string;
 }
 
+export interface HighlightedPhrase {
+  phrase: string;
+  start: number;
+  end: number;
+  reason: string;
+  severity: string;
+}
+
 export interface DetectionResult {
   id?: number | null;
+  analysis_uid?: string | null;
   job_id?: string | null;
-  modality: 'url' | 'text' | 'image' | 'video' | 'qr';
+  modality: 'url' | 'text' | 'image' | 'video' | 'audio' | 'qr';
   status: string;
   progress_percent: number;
   progress_stage: string;
   input_summary: string;
   risk_level: 'Low Risk' | 'Suspicious' | 'High Risk' | 'Inconclusive';
+  fraud_risk_level: 'Low Risk' | 'Suspicious' | 'High Risk' | 'Inconclusive';
+  manipulation_risk_level: 'Low Risk' | 'Suspicious' | 'High Risk' | 'Inconclusive' | 'Not Applicable';
   fraud_category: string;
   model_confidence?: number | null;
+  manipulation_model_confidence?: number | null;
   model_name?: string | null;
+  model_version?: string | null;
+  model_availability?: string | null;
   rule_risk_score?: number | null;
   media_manipulation_status?: string | null;
+  processing_time_ms?: number | null;
+  limitations?: string | null;
+  provenance_status?: string | null;
+  provenance?: Record<string, any>;
+  audio_analysis?: Record<string, any>;
+  highlighted_phrases?: HighlightedPhrase[];
   indicators: DetectionIndicator[];
   explanation: string;
   precautions: string[];
   legal_references: LegalReference[];
-  recommended_tutorial_slug?: string | null;
   metadata: Record<string, any>;
   safety_note: string;
   created_at?: string | null;
-}
-
-export interface Tutorial {
-  id: number;
-  slug: string;
-  title: string;
-  category: string;
-  description: string;
-  video_url: string;
-  source_name: string;
-  thumbnail_url?: string | null;
-  duration_minutes: number;
-  difficulty: string;
-  captions_available: boolean;
-  transcript_summary?: string | null;
-  related_quiz_category?: string | null;
-  watch_percent: number;
-  completed: boolean;
-}
-
-export interface QuizQuestion {
-  id: number;
-  category: string;
-  difficulty: string;
-  question_type: string;
-  question_text: string;
-  scenario_payload?: Record<string, any> | null;
-  options: string[];
-  is_educational_simulation: boolean;
-}
-
-export interface SafetyTip {
-  id: number;
-  title: string;
-  content: string;
-  category: string;
-  action_step: string;
-  day_order: number;
-  is_bookmarked: boolean;
 }
 
 export interface CyberLaw {
@@ -136,4 +123,35 @@ export interface ChatMessage {
   citations: ChatCitation[];
   mode_used: string;
   created_at: string;
+}
+
+export interface CampaignCluster {
+  id: number;
+  cluster_uid: string;
+  campaign_category: string;
+  title: string;
+  summary: string;
+  modalities: string[];
+  report_count: number;
+  matching_signals: string[];
+  masked_identifiers: string[];
+  correlation_strength: string;
+  verification_status: string;
+  recommended_precautions: string[];
+  is_demo_synthetic: boolean;
+}
+
+export interface ModelStatusEntry {
+  id: string;
+  model_name: string;
+  model_version: string;
+  modality: string;
+  dataset_used: string;
+  training_status: string;
+  evaluation_status: string;
+  checkpoint_availability: string;
+  supported_languages: string[];
+  last_evaluation_date?: string | null;
+  metrics?: Record<string, any> | null;
+  inference_availability: string;
 }

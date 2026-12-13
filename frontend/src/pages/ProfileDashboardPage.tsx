@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Award, Bookmark, CheckCircle2, GraduationCap, Shield, Trash2 } from 'lucide-react';
+import { Activity, CheckCircle2, Flag, History, Shield, Trash2 } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import api from '../services/api';
 import { useApp } from '../context/AppContext';
@@ -30,7 +30,7 @@ export const ProfileDashboardPage: React.FC = () => {
   };
 
   const handleDeleteAccount = async () => {
-    if (!window.confirm('Are you sure you want to permanently delete your SafeNet account and personal history?')) {
+    if (!window.confirm('Are you sure you want to permanently delete your TruthLens account and personal history?')) {
       return;
     }
     await api.delete('/auth/account');
@@ -40,180 +40,137 @@ export const ProfileDashboardPage: React.FC = () => {
 
   if (!user) {
     return (
-      <div className="max-w-lg mx-auto safenet-card bg-white dark:bg-[#17192E] rounded-3xl shadow-card border border-purple-100 dark:border-slate-800 p-8 text-center space-y-4">
-        <Shield className="w-12 h-12 text-[#5636B8] mx-auto" />
-        <h1 className="text-2xl font-extrabold">Guest Mode Active</h1>
+      <div className="max-w-lg mx-auto truthlens-card bg-white dark:bg-[#172033] rounded-3xl shadow-card border border-slate-200 dark:border-slate-700/80 p-8 text-center space-y-4">
+        <Shield className="w-12 h-12 text-[#6366F1] mx-auto" />
+        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">Guest Mode Active</h1>
         <p className="text-sm text-slate-600 dark:text-slate-300">
-          Sign in or register to view your Personal Cyber Awareness Score, quiz history, saved safety tips, and detection history.
+          Sign in or register to view your saved detection history, download verified PDF reports, and manage community scam reports.
         </p>
-        <Link to="/auth" className="inline-block px-6 py-3 rounded-xl bg-[#5636B8] text-white font-bold text-sm">
+        <Link to="/auth" className="inline-block px-6 py-3 rounded-xl bg-[#6366F1] hover:bg-[#4F46E5] text-white font-bold text-sm">
           Sign In / Register
         </Link>
       </div>
     );
   }
 
-  const score = dashboard?.awareness_score;
+  const stats = dashboard?.actual_stats || {};
+  const chartData =
+    Array.isArray(stats.by_modality) && stats.by_modality.length > 0
+      ? stats.by_modality.map((m: any) => ({ label: String(m.modality).toUpperCase(), count: m.count }))
+      : [
+          { label: 'Total Analyses', count: stats.total_analyses ?? 0 },
+          { label: 'High Risk', count: stats.high_risk_detected ?? 0 },
+          { label: 'Reports', count: stats.community_reports ?? 0 },
+        ];
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-            {user.full_name}&apos;s Cyber Safety Dashboard
+            {user.full_name}&apos;s TruthLens Profile
           </h1>
-          <p className="text-sm text-slate-500">
-            {user.email} · Role: {user.role.toUpperCase()} · Streak: 🔥 {dashboard?.learning_progress?.current_streak || user.current_streak} day(s)
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {user.email} · Role: {user.role.toUpperCase()}
           </p>
         </div>
-        {user.role === 'admin' && (
-          <Link to="/admin" className="px-4 py-2 rounded-xl bg-[#5636B8] text-white text-sm font-bold">
-            Open Admin Dashboard
+        <div className="flex flex-wrap gap-2">
+          <Link to="/history" className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold inline-flex items-center gap-1.5">
+            <History className="w-4 h-4 text-[#06B6D4]" /> Analysis History
           </Link>
-        )}
+          <Link to="/report-scam" className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold inline-flex items-center gap-1.5">
+            <Flag className="w-4 h-4 text-amber-500" /> Report Scam
+          </Link>
+          {user.role === 'admin' && (
+            <Link to="/admin" className="px-4 py-2 rounded-xl bg-[#6366F1] text-white text-xs font-bold">
+              Open Admin Dashboard
+            </Link>
+          )}
+        </div>
       </div>
 
-      {/* Awareness Score Breakdown */}
-      {score && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold flex items-center gap-2">
-                <Award className="w-5 h-5 text-[#5636B8]" />
-                Personal Cyber Awareness Score
-              </h2>
-              <span className="text-3xl font-extrabold text-[#5636B8] dark:text-[#A892F0]">
-                {score.overall_score}/100
-              </span>
+      {/* Analysis Overview */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-5 truthlens-card bg-white dark:bg-[#172033] rounded-2xl shadow-card border border-slate-200 dark:border-slate-700/80 p-6 space-y-4">
+          <h2 className="text-lg font-bold flex items-center gap-2 text-slate-900 dark:text-white">
+            <Activity className="w-5 h-5 text-[#6366F1]" />
+            Personal Scan Summary
+          </h2>
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#080D19] border border-slate-200 dark:border-slate-800">
+              <span className="text-slate-400 block">Total Analyses</span>
+              <strong className="text-xl text-slate-900 dark:text-white">{stats.total_analyses ?? 0}</strong>
             </div>
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between p-2.5 rounded-xl bg-[#F8F7FF] dark:bg-slate-800">
-                <span>Quiz Mastery (50% weight)</span>
-                <strong>{score.components.quiz_mastery_50} / 50</strong>
-              </div>
-              <div className="flex justify-between p-2.5 rounded-xl bg-[#F8F7FF] dark:bg-slate-800">
-                <span>Completed Modules (30% weight)</span>
-                <strong>{score.components.module_completion_30} / 30</strong>
-              </div>
-              <div className="flex justify-between p-2.5 rounded-xl bg-[#F8F7FF] dark:bg-slate-800">
-                <span>Consistency & Breadth (20% weight)</span>
-                <strong>{score.components.consistency_and_breadth_20} / 20</strong>
-              </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#080D19] border border-slate-200 dark:border-slate-800">
+              <span className="text-slate-400 block">High Risk Flags</span>
+              <strong className="text-xl text-red-500">{stats.high_risk_detected ?? 0}</strong>
             </div>
-            <p className="text-[11px] text-slate-500 leading-relaxed">{score.formula_documentation}</p>
-          </div>
-
-          <div className="lg:col-span-7 safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 p-6 space-y-4">
-            <h3 className="text-base font-bold">Category-Wise Quiz Performance</h3>
-            {score.category_performance.length > 0 ? (
-              <div className="h-52">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={score.category_performance}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="category" tick={{ fontSize: 11 }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                    <Tooltip />
-                    <Bar dataKey="average_score" fill="#5636B8" radius={[6, 6, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <p className="text-sm text-slate-500 py-8 text-center">
-                Complete a cybersecurity quiz to see your category-wise chart, strengths, and recommended modules.
-              </p>
-            )}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-green-50 dark:bg-green-950/30">
-                <p className="font-bold text-green-800 dark:text-green-300">Strengths</p>
-                <p className="mt-1">{score.strengths.length ? score.strengths.join(', ') : 'Practice quizzes to build strengths'}</p>
-              </div>
-              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30">
-                <p className="font-bold text-amber-800 dark:text-amber-300">Areas to Improve</p>
-                <p className="mt-1">{score.areas_for_improvement.length ? score.areas_for_improvement.join(', ') : 'None flagged yet'}</p>
-              </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#080D19] border border-slate-200 dark:border-slate-800">
+              <span className="text-slate-400 block">Scam Reports Filed</span>
+              <strong className="text-xl text-[#06B6D4]">{stats.community_reports ?? 0}</strong>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#080D19] border border-slate-200 dark:border-slate-800">
+              <span className="text-slate-400 block">Language / Mode</span>
+              <strong className="text-sm uppercase text-slate-900 dark:text-white">
+                {user.preferences?.language || 'en'}
+              </strong>
             </div>
           </div>
         </div>
-      )}
 
-      {/* Quiz History & Bookmarked Tips */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 p-6 space-y-3">
-          <h3 className="font-bold flex items-center gap-2">
-            <GraduationCap className="w-5 h-5 text-[#5636B8]" />
-            Recent Quiz History
-          </h3>
-          {dashboard?.quiz_history?.length ? (
-            <div className="space-y-2 text-xs">
-              {dashboard.quiz_history.map((q: any) => (
-                <div key={q.id} className="p-3 rounded-xl bg-[#F8F7FF] dark:bg-slate-800 flex justify-between">
-                  <span>{q.category} ({q.difficulty})</span>
-                  <strong>{q.correct_answers}/{q.total_questions} ({q.score_percent}%)</strong>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-slate-500">No quiz attempts recorded yet.</p>
-          )}
-        </div>
-
-        <div className="safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 p-6 space-y-3">
-          <h3 className="font-bold flex items-center gap-2">
-            <Bookmark className="w-5 h-5 text-[#5636B8]" />
-            Saved Safety Tips ({dashboard?.bookmarked_tips?.length || 0})
-          </h3>
-          {dashboard?.bookmarked_tips?.length ? (
-            <div className="space-y-2 text-xs">
-              {dashboard.bookmarked_tips.map((t: any) => (
-                <div key={t.id} className="p-3 rounded-xl bg-[#F8F7FF] dark:bg-slate-800">
-                  <p className="font-bold">{t.title}</p>
-                  <p className="text-slate-600 dark:text-slate-300 mt-0.5">{t.content}</p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-slate-500">No bookmarked tips yet.</p>
-          )}
+        <div className="lg:col-span-7 truthlens-card bg-white dark:bg-[#172033] rounded-2xl shadow-card border border-slate-200 dark:border-slate-700/80 p-6 space-y-4">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">Detection Breakdown</h3>
+          <div className="h-52">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94A3B8' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#94A3B8' }} />
+                <Tooltip />
+                <Bar dataKey="count" fill="#6366F1" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
 
       {/* Feedback & Account Deletion */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <form onSubmit={handleFeedback} className="safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 p-6 space-y-3">
-          <h3 className="font-bold flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-[#5636B8]" />
-            Send Feedback to SafeNet Team
+        <form onSubmit={handleFeedback} className="truthlens-card bg-white dark:bg-[#172033] rounded-2xl shadow-card border border-slate-200 dark:border-slate-700/80 p-6 space-y-3">
+          <h3 className="font-bold flex items-center gap-2 text-slate-900 dark:text-white">
+            <CheckCircle2 className="w-5 h-5 text-[#6366F1]" />
+            Send Feedback to TruthLens Team
           </h3>
-          {fbSent && <p className="text-xs font-bold text-green-600">{fbSent}</p>}
+          {fbSent && <p className="text-xs font-bold text-green-500">{fbSent}</p>}
           <input
             type="text"
             required
             value={fbSubject}
             onChange={(e) => setFbSubject(e.target.value)}
             placeholder="Subject"
-            className="w-full px-3.5 py-2 rounded-xl border border-purple-200 dark:border-slate-700 bg-[#F8F7FF] dark:bg-slate-800 text-sm"
+            className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#080D19] text-sm"
           />
           <textarea
             rows={3}
             required
             value={fbMessage}
             onChange={(e) => setFbMessage(e.target.value)}
-            placeholder="Share suggestions, bug reports, or educational requests..."
-            className="w-full px-3.5 py-2 rounded-xl border border-purple-200 dark:border-slate-700 bg-[#F8F7FF] dark:bg-slate-800 text-sm"
+            placeholder="Share false positive feedback, bug reports, or feature requests..."
+            className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#080D19] text-sm"
           />
-          <button type="submit" className="px-4 py-2 rounded-xl bg-[#5636B8] text-white text-xs font-bold">
+          <button type="submit" className="px-4 py-2 rounded-xl bg-[#6366F1] hover:bg-[#4F46E5] text-white text-xs font-bold">
             Submit Feedback
           </button>
         </form>
 
-        <div className="safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-red-200 dark:border-red-900 p-6 flex flex-col justify-between space-y-4">
+        <div className="truthlens-card bg-white dark:bg-[#172033] rounded-2xl shadow-card border border-red-200 dark:border-red-900 p-6 flex flex-col justify-between space-y-4">
           <div>
-            <h3 className="font-bold text-red-700 dark:text-red-400 flex items-center gap-2">
+            <h3 className="font-bold text-red-600 dark:text-red-400 flex items-center gap-2">
               <Trash2 className="w-5 h-5" />
-              Account Privacy & Deletion
+              Account Privacy &amp; Deletion
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5">
-              Deleting your account permanently removes your profile, detection history, quiz attempts, and chat conversations from SafeNet.
+              Deleting your account permanently removes your profile, personal detection history, and AI assistant conversations from TruthLens.
             </p>
           </div>
           <button

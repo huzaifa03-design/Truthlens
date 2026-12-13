@@ -8,17 +8,17 @@ export const SeniorModePage: React.FC = () => {
   const { prefs, locale, updatePrefs, speakText, stopSpeech } = useApp();
 
   const voiceInstructions: Record<LanguageCode, string> = {
-    en: 'Welcome to SafeNet Senior Citizen Mode. Never share your OTP or UPI PIN with anyone. Police never arrest on video calls. Tap Check Suspicious Link or Message to verify safely, or tap Call 1930 for urgent fraud help.',
-    hi: 'सेफनेट वरिष्ठ नागरिक मोड में आपका स्वागत है। अपना ओटीपी या यूपीआई पिन किसी से साझा न करें। पुलिस वीडियो कॉल पर गिरफ्तारी नहीं करती। संदिग्ध संदेश जांचने या 1930 पर कॉल करने के लिए बड़े बटन दबाएं।',
-    kn: 'ಸೇಫ್‌ನೆಟ್ ಹಿರಿಯ ನಾಗರಿಕರ ಮೋಡ್‌ಗೆ ಸ್ವಾಗತ. ನಿಮ್ಮ ಒಟಿಪಿ ಅಥವಾ ಯುಪಿಐ ಪಿನ್ ಅನ್ನು ಯಾರೊಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ. ಪೊಲೀಸರು ವೀಡಿಯೊ ಕರೆಯಲ್ಲಿ ಬಂಧಿಸುವುದಿಲ್ಲ. ತುರ್ತು ಸಹಾಯಕ್ಕಾಗಿ 1930 ಗೆ ಕರೆ ಮಾಡಿ.',
+    en: 'Welcome to TruthLens Senior Citizen Mode. Never share your OTP or UPI PIN with anyone. Police never arrest on video calls. Tap Check Suspicious Link or Message to verify safely, or tap Call 1930 for urgent fraud help.',
+    hi: 'ट्रूथलेंस वरिष्ठ नागरिक मोड में आपका स्वागत है। अपना ओटीपी या यूपीआई पिन किसी से साझा न करें। पुलिस वीडियो कॉल पर गिरफ्तारी नहीं करती। संदिग्ध संदेश जांचने या 1930 पर कॉल करने के लिए बड़े बटन दबाएं।',
+    kn: 'ಟ್ರೂತ್‌ಲೆನ್ಸ್ ಹಿರಿಯ ನಾಗರಿಕರ ಮೋಡ್‌ಗೆ ಸ್ವಾಗತ. ನಿಮ್ಮ ಒಟಿಪಿ ಅಥವಾ ಯುಪಿಐ ಪಿನ್ ಅನ್ನು ಯಾರೊಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ. ಪೊಲೀಸರು ವೀಡಿಯೊ ಕರೆಯಲ್ಲಿ ಬಂಧಿಸುವುದಿಲ್ಲ. ತುರ್ತು ಸಹಾಯಕ್ಕಾಗಿ 1930 ಗೆ ಕರೆ ಮಾಡಿ.',
   };
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="safenet-card bg-white dark:bg-[#17192E] rounded-3xl shadow-card border-2 border-[#5636B8] p-6 sm:p-8 space-y-5">
+      <div className="truthlens-card bg-white dark:bg-[#172033] rounded-3xl shadow-card border-2 border-[#6366F1] p-6 sm:p-8 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#5636B8] text-white flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-[#6366F1] text-white flex items-center justify-center">
               <Accessibility className="w-7 h-7" />
             </div>
             <div>
@@ -38,7 +38,7 @@ export const SeniorModePage: React.FC = () => {
               })
             }
             className={`px-6 py-3 rounded-2xl font-bold text-base ${
-              prefs.senior_mode ? 'bg-green-600 text-white' : 'bg-[#5636B8] text-white'
+              prefs.senior_mode ? 'bg-green-600 text-white' : 'bg-[#6366F1] text-white'
             }`}
           >
             {prefs.senior_mode ? '✓ Senior Mode ON (Tap to Turn Off)' : 'Turn ON Senior Mode'}
@@ -59,8 +59,8 @@ export const SeniorModePage: React.FC = () => {
               onClick={() => updatePrefs({ language: code as LanguageCode })}
               className={`px-5 py-2.5 rounded-xl font-bold text-sm border ${
                 prefs.language === code
-                  ? 'bg-[#5636B8] text-white border-[#5636B8]'
-                  : 'bg-[#F8F7FF] dark:bg-slate-800 border-purple-200 dark:border-slate-700'
+                  ? 'bg-[#6366F1] text-white border-[#6366F1]'
+                  : 'bg-slate-100 dark:bg-[#080D19] border-slate-300 dark:border-slate-700'
               }`}
             >
               {label}
@@ -69,7 +69,7 @@ export const SeniorModePage: React.FC = () => {
         </div>
 
         {/* Voice Guide */}
-        <div className="p-5 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 flex flex-wrap items-center justify-between gap-4">
+        <div className="p-5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-4">
           <p className="text-sm font-medium text-slate-800 dark:text-slate-100 max-w-xl">
             {voiceInstructions[prefs.language]}
           </p>
@@ -77,7 +77,7 @@ export const SeniorModePage: React.FC = () => {
             <button
               type="button"
               onClick={() => speakText(voiceInstructions[prefs.language])}
-              className="px-5 py-3 rounded-xl bg-[#5636B8] text-white font-bold inline-flex items-center gap-2"
+              className="px-5 py-3 rounded-xl bg-[#6366F1] text-white font-bold inline-flex items-center gap-2"
             >
               <Volume2 className="w-5 h-5" />
               {locale.senior.listenBtn}
@@ -97,7 +97,7 @@ export const SeniorModePage: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <Link
           to="/scam-checker"
-          className="safenet-card p-7 rounded-3xl bg-[#5636B8] hover:bg-[#7655D6] text-white shadow-lg flex flex-col justify-between gap-4"
+          className="truthlens-card p-7 rounded-3xl bg-[#6366F1] hover:bg-[#4F46E5] text-white shadow-lg flex flex-col justify-between gap-4"
         >
           <ShieldAlert className="w-10 h-10" />
           <div>
@@ -123,7 +123,7 @@ export const SeniorModePage: React.FC = () => {
       </div>
 
       {/* Golden Rules in Plain Language */}
-      <div className="safenet-card bg-white dark:bg-[#17192E] rounded-3xl shadow-card border border-purple-100 dark:border-slate-800 p-6 space-y-3">
+      <div className="truthlens-card bg-white dark:bg-[#172033] rounded-3xl shadow-card border border-slate-200 dark:border-slate-700/80 p-6 space-y-3">
         <h2 className="text-xl font-extrabold">4 Simple Golden Rules</h2>
         <ul className="space-y-2.5 text-base font-medium text-slate-800 dark:text-slate-200">
           <li>1. Never tell anyone your OTP or UPI PIN on phone or WhatsApp.</li>

@@ -10,6 +10,7 @@ from app.database import get_db
 from app.models.detection import DetectionRecord
 from app.models.education import DailySafetyTip, QuizQuestion, Tutorial
 from app.models.legal_chat import CyberLaw, KnowledgeBaseDocument, ScamAwarenessAlert
+from app.models.threat_intel import ScamReport
 from app.models.user import User, UserFeedback
 from app.services.rag_chatbot import invalidate_kb_index
 from app.utils.security import require_admin
@@ -111,6 +112,7 @@ def get_anonymized_stats(_admin: User = Depends(require_admin), db: Session = De
     return {
         "total_scans": total_scans,
         "total_users": db.query(User).count(),
+        "total_reports": db.query(ScamReport).count(),
         "total_tutorials": db.query(Tutorial).count(),
         "total_quiz_questions": db.query(QuizQuestion).count(),
         "total_tips": db.query(DailySafetyTip).count(),
@@ -126,9 +128,12 @@ def get_model_evaluations(_admin: User = Depends(require_admin)):
     reports = []
     eval_dir = Path(settings.EVAL_DIR)
     for json_file in sorted(eval_dir.glob("*.json")):
+        if json_file.name == "registry_summary.json":
+            continue
         try:
             data = json.loads(json_file.read_text(encoding="utf-8"))
-            reports.append({"filename": json_file.name, **data})
+            if isinstance(data, dict):
+                reports.append({"filename": json_file.name, **data})
         except Exception:
             continue
     return {"reports": reports}
@@ -279,6 +284,25 @@ def delete_kb_doc(doc_id: int, _admin: User = Depends(require_admin), db: Sessio
     db.commit()
     invalidate_kb_index()
     return {"message": "Knowledge-base document deleted."}
+
+
+@router.get("/reports")
+def list_scam_reports_admin(_admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    rows = db.query(ScamReport).order_by(ScamReport.created_at.desc()).limit(100).all()
+    return [
+        {
+            "id": r.id,
+            "report_uid": r.report_uid,
+            "modality": r.modality,
+            "scam_category": r.scam_category,
+            "masked_summary": r.masked_summary,
+            "moderation_status": r.moderation_status,
+            "consent_for_intel": r.consent_for_intel,
+            "is_demo_synthetic": r.is_demo_synthetic,
+            "created_at": r.created_at,
+        }
+        for r in rows
+    ]
 
 
 @router.get("/feedback")

@@ -368,27 +368,18 @@ ACHIEVEMENTS_DATA = [
 
 
 def seed_database(db: Session) -> None:
-    """Idempotently populate verified educational content, laws, tips, quizzes, KB docs, and demo/admin users."""
-    # 1. Seed default admin and demo user if no users exist
+    """Idempotently populate verified cyber laws, alerts, KB docs, and administrator bootstrap user."""
     if db.query(User).count() == 0:
         admin = User(
-            full_name="SafeNet Administrator",
+            full_name="TruthLens Administrator",
             email="admin@safenet.example.com",
             hashed_password=hash_password("Admin@SafeNet2026!"),
             role="admin",
             current_streak=1,
         )
-        demo = User(
-            full_name="Aarav Demo User",
-            email="demo@safenet.example.com",
-            hashed_password=hash_password("Demo@SafeNet2026!"),
-            role="user",
-            current_streak=1,
-        )
-        db.add_all([admin, demo])
+        db.add(admin)
         db.flush()
         db.add(UserPreference(user_id=admin.id, language="en"))
-        db.add(UserPreference(user_id=demo.id, language="en"))
 
     # 2. Tutorials
     tut_by_slug = {t.slug: t for t in db.query(Tutorial).all()}

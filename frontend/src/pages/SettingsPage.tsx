@@ -20,36 +20,36 @@ export const SettingsPage: React.FC = () => {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <h1 className="text-2xl font-extrabold flex items-center gap-2">
-        <Settings className="w-6 h-6 text-[#5636B8]" />
-        Settings & Accessibility Preferences
+        <Settings className="w-6 h-6 text-[#6366F1]" />
+        Settings &amp; Accessibility Preferences
       </h1>
 
       {user && (
-        <form onSubmit={saveName} className="safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 p-6 space-y-3">
+        <form onSubmit={saveName} className="truthlens-card bg-white dark:bg-[#172033] rounded-2xl shadow-card border border-slate-200 dark:border-slate-700/80 p-6 space-y-3">
           <h2 className="font-bold">Profile Details</h2>
-          {savedMsg && <p className="text-xs font-bold text-green-600">{savedMsg}</p>}
+          {savedMsg && <p className="text-xs font-bold text-green-500">{savedMsg}</p>}
           <div className="flex gap-2">
             <input
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="flex-1 px-3.5 py-2.5 rounded-xl border border-purple-200 dark:border-slate-700 bg-[#F8F7FF] dark:bg-slate-800 text-sm"
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#080D19] text-sm"
             />
-            <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#5636B8] text-white text-sm font-bold">
+            <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#6366F1] text-white text-sm font-bold">
               Save
             </button>
           </div>
         </form>
       )}
 
-      <div className="safenet-card bg-white dark:bg-[#17192E] rounded-2xl shadow-card border border-purple-100 dark:border-slate-800 p-6 space-y-4">
-        <h2 className="font-bold">Display, Language & Privacy</h2>
+      <div className="truthlens-card bg-white dark:bg-[#172033] rounded-2xl shadow-card border border-slate-200 dark:border-slate-700/80 p-6 space-y-4">
+        <h2 className="font-bold">Display, Language &amp; Privacy</h2>
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium">Preferred Language</span>
           <select
             value={prefs.language}
             onChange={(e) => updatePrefs({ language: e.target.value as LanguageCode })}
-            className="px-3 py-2 rounded-xl border border-purple-200 dark:border-slate-700 bg-[#F8F7FF] dark:bg-slate-800 text-sm"
+            className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#080D19] text-sm"
           >
             <option value="en">English</option>
             <option value="hi">Hindi (हिन्दी)</option>
@@ -70,7 +70,7 @@ export const SettingsPage: React.FC = () => {
               type="checkbox"
               checked={Boolean((prefs as any)[key])}
               onChange={(e) => updatePrefs({ [key]: e.target.checked })}
-              className="w-4 h-4 accent-[#5636B8]"
+              className="w-4 h-4 accent-[#6366F1]"
             />
           </label>
         ))}

@@ -1,46 +1,60 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AppProvider } from '../context/AppContext';
 import { AppRoutes } from '../App';
 
-// Mock axios-based api module cleanly so navigation tests run without needing live backend
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as any;
+}
+
+// Mock axios-based api module so UI navigation tests run cleanly without a live backend
 vi.mock('../services/api', () => {
   const mockGet = vi.fn((url: string) => {
-    if (url === '/tips/daily') {
-      return Promise.resolve({
-        data: {
-          id: 1,
-          title: 'Never Share Your OTP',
-          content: 'Banks never ask for OTPs.',
-          category: 'OTP & Banking',
-          action_step: 'Hang up immediately.',
-          day_order: 1,
-          is_bookmarked: false,
-        },
-      });
-    }
     if (url === '/alerts') return Promise.resolve({ data: [] });
     if (url === '/dashboard') {
       return Promise.resolve({
         data: {
           authenticated: false,
-          learning_progress: { completed_tutorials: 0, total_tutorials: 12, quiz_attempts: 0, bookmarked_tips: 0, total_tips: 52, current_streak: 0 },
+          actual_stats: {
+            total_analyses: 0,
+            high_risk_detected: 0,
+            by_modality: [],
+            community_reports: 0,
+            active_campaign_clusters: 0,
+          },
+          emerging_scam_categories: [],
           recent_detections: [],
         },
       });
     }
     if (url === '/laws') return Promise.resolve({ data: { disclaimer: 'Awareness only', laws: [] } });
-    if (url === '/tutorials') return Promise.resolve({ data: [] });
-    if (url === '/quizzes') return Promise.resolve({ data: [] });
-    if (url === '/achievements') return Promise.resolve({ data: [] });
-    if (url === '/tips') return Promise.resolve({ data: [] });
+    if (url === '/threat-intelligence/campaigns') {
+      return Promise.resolve({
+        data: {
+          include_demo: false,
+          total_reports: 0,
+          total_clusters: 0,
+          category_distribution: [],
+          clusters: [],
+          reports: [],
+          graph: { nodes: [], edges: [] },
+        },
+      });
+    }
+    if (url === '/models/status') return Promise.resolve({ data: { models: [] } });
+    if (url === '/models/metrics') return Promise.resolve({ data: { reports: [] } });
     if (url === '/chat/history') return Promise.resolve({ data: [] });
     return Promise.resolve({ data: {} });
   });
 
   return {
     default: {
+      defaults: { baseURL: 'http://localhost:8000/api' },
       get: mockGet,
       post: vi.fn(() => Promise.resolve({ data: {} })),
       put: vi.fn(() => Promise.resolve({ data: {} })),
@@ -50,8 +64,13 @@ vi.mock('../services/api', () => {
   };
 });
 
-describe('SafeNet Navigation & Core Pages', () => {
-  it('renders Home Dashboard with required heading, tagline, and navigation links', async () => {
+describe('TruthLens Login-First Entry & Multimodal Navigation', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
+  it('shows Login page first when unauthenticated, then opens Home Dashboard after Guest Mode', async () => {
     render(
       <AppProvider>
         <MemoryRouter initialEntries={['/']}>
@@ -60,13 +79,18 @@ describe('SafeNet Navigation & Core Pages', () => {
       </AppProvider>
     );
 
-    expect(await screen.findByText('Welcome to SafeNet!')).toBeInTheDocument();
-    expect(screen.getAllByText('Learn. Stay Alert. Stay Safe.').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Scam Checker').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Cyber Laws').length).toBeGreaterThanOrEqual(1);
+    expect(await screen.findByText('Sign In to TruthLens')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Continue in Guest Mode'));
+
+    expect(await screen.findByText('Can You Trust What You See Online?')).toBeInTheDocument();
+    expect(screen.getAllByText('Detect. Verify. Explain. Protect.').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('URL Checker')).toBeInTheDocument();
+    expect(screen.getByText('Audio Detector')).toBeInTheDocument();
   });
 
-  it('switches between all 5 Scam Checker tabs', async () => {
+  it('switches between all 6 TruthLens Scam Checker tabs when Guest Mode is active', async () => {
+    sessionStorage.setItem('truthlens_guest_active', '1');
     render(
       <AppProvider>
         <MemoryRouter initialEntries={['/scam-checker']}>
@@ -75,31 +99,43 @@ describe('SafeNet Navigation & Core Pages', () => {
       </AppProvider>
     );
 
-    expect(await screen.findByText('Multimodal AI Scam Checker')).toBeInTheDocument();
+    expect(await screen.findByText(/TruthLens Multimodal Scam & Manipulation Checker/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Text Message'));
-    expect(screen.getByText('Paste SMS, WhatsApp Message, or Email Content')).toBeInTheDocument();
+    expect(screen.getByText('Message Channel')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Image Detection'));
-    expect(screen.getByText(/Drag & drop a screenshot or image here/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Image'));
+    expect(screen.getByText(/Drag & drop an image/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Video Detection'));
-    expect(screen.getByText(/Upload Suspicious Video/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Video'));
+    expect(screen.getByText(/Upload Video \(MP4, MOV, WEBM/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('QR Code Detection'));
+    fireEvent.click(screen.getByText('Audio'));
+    expect(screen.getByText(/Upload Audio Recording \(MP3, WAV, M4A, OGG/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('QR Code'));
     expect(screen.getByText(/Live Camera QR Scanner/i)).toBeInTheDocument();
   });
 
-  it('navigates to Emergency Help and displays 1930 helpline', async () => {
-    render(
+  it('allows direct Emergency Help access without requiring sign-in and renders Threat Intelligence', async () => {
+    const emergencyView = render(
       <AppProvider>
         <MemoryRouter initialEntries={['/emergency']}>
           <AppRoutes />
         </MemoryRouter>
       </AppProvider>
     );
-
     expect(await screen.findByText(/Call 1930 & Report at cybercrime\.gov\.in/i)).toBeInTheDocument();
-    expect(screen.getByText(/Call 1930 Now/i)).toBeInTheDocument();
+    emergencyView.unmount();
+
+    sessionStorage.setItem('truthlens_guest_active', '1');
+    render(
+      <AppProvider>
+        <MemoryRouter initialEntries={['/threat-intelligence']}>
+          <AppRoutes />
+        </MemoryRouter>
+      </AppProvider>
+    );
+    expect(await screen.findByText(/Threat Intelligence & Scam Campaigns/i)).toBeInTheDocument();
   });
 });
