@@ -51,7 +51,7 @@ Or double-click `safenet/Launch-TruthLens-App.bat`.
 
 ---
 
-## 4. Datasets, ML Training & Verification Commands
+## 3. Datasets, ML Training & Verification Commands
 
 See [`backend/BACKEND_STATUS.md`](backend/BACKEND_STATUS.md) and `backend/ml/datasets/dataset_registry.json` for full details on dataset sources, licenses, and genuine metrics.
 
@@ -74,5 +74,5 @@ npm run build
 
 ---
 
-## 5. User Accounts & Authentication
+## 4. User Accounts & Authentication
 Users register directly via `/auth` (creating real JWT + bcrypt database accounts) or use Guest Mode without signing in.
